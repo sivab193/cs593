@@ -75,10 +75,13 @@ once and copies the untracked files that the build wrote into the source tree
 (shared objects and generated data files, outside `build/` and cache folders)
 into the buggy and candidate checkouts; it first verifies that the tracked
 compiled sources and build files are identical, and otherwise builds each
-checkout separately. Avoid parallel builds (`-j`) for projects built with
-numpy.distutils, because the parallel build can mix per-extension macros.
+checkout separately. Avoid parallel builds (`-j`) for numpy.distutils
+projects whose extensions define different macros (for example matplotlib),
+because the parallel build can mix per-extension macros.
 A case entry may also set an `environment` map of extra variables for the
-baseline tests and the adapter, for example `MPLBACKEND=Agg`, and
+build commands, the baseline tests and the adapter, for example
+`MPLBACKEND=Agg` or `CFLAGS=-Wno-array-bounds` (pandas compiles with
+`-Werror`, which newer compilers trip on Cython-generated sources), and
 `test_runner_args`, a list of extra arguments inserted before the test target
 when the runner is pytest, for example `["-W", "ignore:invalid escape sequence"]`.
 

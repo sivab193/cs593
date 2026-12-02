@@ -302,7 +302,8 @@ def build_trees(spec, python, checkouts):
 
     def run(cwd):
         for args in commands:
-            command([python if arg == "{python}" else arg for arg in args], cwd=cwd, timeout=timeout)
+            command([python if arg == "{python}" else arg for arg in args], cwd=cwd, timeout=timeout,
+                    env=spec.get("environment"))
 
     if spec.get("share_build_artifacts") and not any(
         compiled_inputs_differ(checkouts["fixed"], checkouts[name]) for name in ("buggy", "candidate")
