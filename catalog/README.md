@@ -1,3 +1,9 @@
 # Patch catalog
 
-The verified file named patch_dataset_catalog_final.zip contains 113,797 data rows, including 112,132 Maniple response records. The separate cleaned catalog expected to contain 52,534 rows is pending. Use assets/catalog_subset.json for the 523 exact bundled patch IDs.
+The raw catalog has 113,797 rows. The clean catalog has 52,534 rows,
+including 50,869 Maniple candidate IDs.
+
+The notebook resolves 697 bundled Maniple IDs through the catalog index
+and registered cases. The clean sweep lists 636 IDs
+that match the clean catalog. Additional candidates need patch files, recipe
+support, or preflight before use.

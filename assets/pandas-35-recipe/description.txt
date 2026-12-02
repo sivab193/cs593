@@ -1,0 +1,1 @@
+Build a MultiIndex from a PeriodIndex and reconstruct it from its level values. Supply periods as a list of strings and freq as a pandas frequency, such as M or Q. Observe level values and their monotonicity. Cases use strings encoding JSON.

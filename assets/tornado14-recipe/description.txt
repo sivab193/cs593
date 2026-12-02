@@ -1,0 +1,11 @@
+Tornado can have one current IOLoop per thread. Constructing a loop with
+make_current=true makes it current when none exists and raises RuntimeError
+if one is already current. A false value leaves current unchanged. With the
+default null value, a new loop becomes current only if none exists.
+
+Each input is a string containing a JSON array of one to four values chosen
+from null, true, and false. Each test starts with no current loop. The
+adapter constructs the loops in order and records the exception type or
+success status, plus the index of the current loop among successful
+constructions. Avoid [null,null], [false], and [true,true], which cover
+existing benchmark cases. The adapter neither starts loops nor uses sockets.

@@ -1,0 +1,15 @@
+--- Original
++++ Replacement
+@@ -1,8 +1,7 @@
+ def initialize(self, make_current=None):
+-    if make_current is None:
+-        if IOLoop.current(instance=False) is None:
++    current_ioloop = IOLoop.current(instance=False)
++    if current_ioloop is None:
++        if make_current is None or make_current:
+             self.make_current()
+     elif make_current:
+-        if IOLoop.current(instance=False) is None:
+-            raise RuntimeError("current IOLoop already exists")
+-        self.make_current()
++        raise RuntimeError("current IOLoop already exists")

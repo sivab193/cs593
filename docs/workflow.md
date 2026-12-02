@@ -147,21 +147,54 @@ Switch PREPARE_ONLY to False to run the batch. Purdue RCAC is the default
 provider, qwen3.8:27b is the default model, and the Colab secret is
 GENAI_API_KEY. Use a fresh batch name for a new experiment.
 
-The asset ZIP bundles 523 exact local patch-file matches from the BGP32
-part of the final catalog. Recipes are available for Scrapy 29, Black 10,
-Black 19, and The Fuck 9. The default smoke batch exercises the URL,
-Python formatter, multiple regression files, and pytest paths.
+The asset ZIP supports 697 Maniple patch IDs across 29 bugs.
+The default smoke batch exercises the URL, Python formatter, multiple
+regression files, and pytest paths. Use CLEAN_BUG_ID for the bundled
+clean-catalog candidates for a specific bug.
 Function-relative patches are applied only if every old hunk matches
 uniquely. New imports start with an uncertain correctness label.
 The archived patches are a pool for screening. Other bug IDs, other
 Maniple archives, Defects4J and SWE-bench need additional recipes,
 artifacts, or adapters.
 
+### Luigi 22
+
+Start with `BGP32/luigi-22/cfg-110110101/response_14` in Section 7.
+The Python 3.8.20 preflight reproduced the original TypeError and
+passed the benchmark test on both the candidate and developer fix, locally
+and in a hosted Colab CPU session on December 2, 2026.
+The separate smoke check uses an explicit last-active timestamp of zero
+with a ten-second disconnect delay. The candidate substituted the current
+time and kept the worker, while the developer fix preserved zero and
+reported the worker eligible for pruning. Preflight records both values.
+This hand-written check is setup evidence and is outside the generated
+test results. Run preflight for each additional Luigi candidate you select.
+
 RCAC qwen3.8:27b requests now include a JSON schema for the tests payload.
 Use a fresh batch name with this schema and apply it to both conditions.
 Previous free-form RCAC runs use different request settings and should
 remain separate from the new batch. The runner saves raw responses and
 logs the API finish reason when generation cannot be parsed.
+
+## Validate a wave of new recipes
+
+Register one representative candidate for each drafted bug and rebuild the
+assets ZIP. With the official Colab CLI already signed in, run the helper
+from the repository root:
+
+```bash
+python3 tools/preflight_recipes.py --assets dist/patchverifier_colab_assets.zip \
+  --session recipe-wave-1 --out /tmp/patchverifier-recipe-wave-1 \
+  'BGP32/luigi-22/cfg-110110101/response_14'
+```
+
+Add more patch IDs to check more recipes. Each gets the same setup, baseline,
+and candidate/reference smoke check as Section 7. The helper uses one CPU
+session, proceeds to the next case after a recipe failure, downloads
+`evidence.zip` and stops the session. It records the assets ZIP checksum,
+per-case status, and available baseline and smoke logs. Use a new session
+name and output directory for a revised wave. Publish the validated assets
+and update the tracker once the checks pass.
 
 ## Automatic confirmation and grouped review
 

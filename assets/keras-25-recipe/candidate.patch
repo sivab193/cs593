@@ -1,0 +1,11 @@
+--- a/keras/applications/imagenet_utils.py
++++ b/keras/applications/imagenet_utils.py
+@@ -38,6 +38,8 @@
+     # Returns
+         Preprocessed Numpy array.
+     """
++    x = x.astype('float32')  # Change data type before processing
++
+     if mode == 'tf':
+         x /= 127.5
+         x -= 1.

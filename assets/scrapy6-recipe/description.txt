@@ -1,0 +1,11 @@
+Scrapy's image pipeline converts source images to RGB and writes a JPEG.
+Transparent RGBA and palette images should be composited on white before
+conversion. Optional thumbnail dimensions are bounds and preserve aspect ratio.
+
+Each input is a string containing a JSON object with mode (RGB, RGBA, or P),
+color (three RGB channels for RGB or four RGBA channels for RGBA and P),
+size (two integers), and optionally thumbnail (two integers). All dimensions
+are between 1 and 16, and each color channel is between 0 and 255. The adapter
+creates a solid-color PNG in memory. For P, it converts the PNG to palette
+mode before passing it to the real pipeline. It compares output pixels,
+dimensions, mode, and the format of the encoded output.

@@ -1,0 +1,11 @@
+--- a/pandas/io/json/_json.py
++++ b/pandas/io/json/_json.py
+@@ -982,7 +982,7 @@
+         for date_unit in date_units:
+             try:
+                 new_data = to_datetime(new_data, errors="raise", unit=date_unit)
+-            except (ValueError, OverflowError):
++            except (ValueError, OverflowError, TypeError):  # handle TypeError for boolean values
+                 continue
+             return new_data, True
+         return data, False

@@ -8,6 +8,7 @@ import os
 import random
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -229,14 +230,15 @@ def api_call(provider, model, message, key):
             raise RuntimeError(f"{provider} API HTTP {error.code}: {detail}") from None
 
 
-def command(args, cwd=None, timeout=180, check=True, env=None):
+def command(args, cwd=None, timeout=180, check=True, merge_stderr=True, env=None):
     result = subprocess.run(
         [str(arg) for arg in args], cwd=cwd, text=True, timeout=timeout,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT if merge_stderr else subprocess.PIPE,
         env={**os.environ, **env} if env else None,
     )
     if check and result.returncode:
-        raise RuntimeError(f"{args[0]} exited with {result.returncode}\n{result.stdout[-4000:]}")
+        logs = result.stdout + (result.stderr or "")
+        raise RuntimeError(f"{args[0]} exited with {result.returncode}\n{logs[-4000:]}")
     return result
 
 
@@ -256,7 +258,14 @@ def prepare(case_id, cache):
         return python, checkouts
     if any(path.exists() for path in checkouts.values()):
         raise RuntimeError(f"An earlier setup was interrupted. Choose a new cache folder (current: {cache}).")
-    command(["uv", "--no-config", "venv", "--managed-python", "--python", spec["python"], work / "venv"], timeout=300)
+    if spec.get("python_bootstrap"):
+        interpreter = Path(cache).resolve() / ("python-" + spec["python"]) / "bin" / "python"
+        if not interpreter.is_file():
+            command([sys.executable, folder / spec["python_bootstrap"], interpreter.parent.parent], timeout=600)
+        command(["uv", "--no-config", "venv", "--no-managed-python", "--python", interpreter,
+                 work / "venv"], timeout=300)
+    else:
+        command(["uv", "--no-config", "venv", "--managed-python", "--python", spec["python"], work / "venv"], timeout=300)
     command(["uv", "--no-config", "pip", "sync", "--python", python, folder / "requirements.lock"], timeout=300)
     for name, checkout in checkouts.items():
         revision = spec["fixed"] if name == "fixed" else spec["buggy"]
@@ -353,11 +362,16 @@ def baseline(spec, python, trees):
         runner = spec.get("test_runner", "unittest")
         if runner == "unittest":
             args = [python, "-m", "unittest", "-v", target]
+            launcher = ASSETS / spec["directory"] / "unittest_launcher.py"
+            if launcher.is_file():
+                args = [python, launcher, target]
         elif runner == "pytest":
-            args = [python, "-m", "pytest", "--assert=plain", "-v", *spec.get("test_runner_args", []), target]
+            targets = [target] if isinstance(target, str) else target
+            args = [python, "-m", "pytest", "--assert=plain", "-v", *spec.get("test_runner_args", []), *targets]
         else:
             raise ValueError(f"Unsupported test runner: {runner}")
-        outcome = command(args, cwd=trees[name], check=False, env=spec.get("environment"))
+        outcome = command(args, cwd=trees[name], check=False, env=spec.get("environment"),
+                          timeout=spec.get("test_timeout", 180))
         results[name] = {
             "target": target, "exit_code": outcome.returncode, "log": outcome.stdout,
             "seconds": time.perf_counter() - started,
@@ -365,19 +379,21 @@ def baseline(spec, python, trees):
     buggy_log = results["buggy"]["log"]
     test_name = spec["bug_test"].rsplit("::", 1)[-1].rsplit(".", 1)[-1]
     invalid_test_run = any(
-        marker in results[name]["log"]
-        for name in results
+        marker in result["log"]
+        for result in results.values()
         for marker in ("INTERNALERROR>", "ERROR at setup", "collected 0 items")
     )
     passed = (
-        results["candidate"]["exit_code"] == results["fixed"]["exit_code"] == 0
+        not invalid_test_run
+        and results["candidate"]["exit_code"] == results["fixed"]["exit_code"] == 0
         and results["buggy"]["exit_code"] != 0
         and (spec.get("buggy_failure_marker", "TypeError") in buggy_log)
         and test_name in buggy_log
         and "Failed to import test module" not in buggy_log
         and "Ran 0 tests" not in results["candidate"]["log"]
         and "Ran 0 tests" not in results["fixed"]["log"]
-        and not invalid_test_run
+        and "OK (skipped=" not in results["candidate"]["log"]
+        and "OK (skipped=" not in results["fixed"]["log"]
     )
     return {"passed": passed, "records": results}
 
@@ -416,8 +432,11 @@ def screen(raw, excluded, allow_outer_whitespace=False):
 
 def execute(folder, python, tree, inputs_file, output_file, env=None):
     started = time.perf_counter()
-    completed = command([python, folder / "adapter.py", "--inputs", inputs_file], cwd=tree, timeout=90, env=env)
+    completed = command([python, folder / "adapter.py", "--inputs", inputs_file],
+                        cwd=tree, timeout=90, merge_stderr=False, env=env)
     parsed = json.loads(completed.stdout)
+    if completed.stderr:
+        parsed["stderr"] = completed.stderr
     parsed["seconds"] = time.perf_counter() - started
     save(output_file, parsed)
     return parsed["rows"]

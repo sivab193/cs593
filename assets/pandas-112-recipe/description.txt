@@ -1,0 +1,1 @@
+Round a one-row dataframe indexed by categorical interval columns. Supply a short list of floats as values and a decimal count between zero and three. Cases use strings encoding JSON.

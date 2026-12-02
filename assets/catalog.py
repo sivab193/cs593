@@ -1,4 +1,4 @@
-"""Resolve exact archived patch IDs using the two tested bug recipes."""
+"""Resolve exact archived patch IDs using bundled bug recipes."""
 import hashlib
 import json
 import re
@@ -24,6 +24,10 @@ RECIPES = {
     "pandas-34": ("pandas34-recipe", "pandas/core/resample.py"),
     "pandas-48": ("pandas48-recipe", "pandas/core/groupby/generic.py"),
     "keras-3": ("keras3-recipe", "keras/models.py"),
+    "luigi-22": ("luigi22-recipe", "luigi/scheduler.py"),
+    "scrapy-6": ("scrapy6-recipe", "scrapy/pipelines/images.py"),
+    "tornado-14": ("tornado14-recipe", "tornado/ioloop.py"),
+    "thefuck-21": ("thefuck21-recipe", "thefuck/rules/git_fix_stash.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -44,7 +48,19 @@ KNOWN = {
     "BGP32/pandas-34/cfg-111110101/response_10": "pandas34-recipe",
     "BGP32/pandas-48/cfg-110010011/response_14": "pandas48-recipe",
     "BGP32/keras-3/cfg-100000011/response_15": "keras3-recipe",
+    "BGP32/luigi-22/cfg-110110101/response_14": "luigi22-recipe",
+    "BGP32/scrapy-6/cfg-110010101/response_25": "scrapy6-recipe",
+    "BGP32/tornado-14/cfg-100000001/response_1": "tornado14-recipe",
+    "BGP32/thefuck-21/cfg-100000001/response_1": "thefuck21-recipe",
 }
+
+
+def clean_patch_ids(bug_id):
+    """Return the bundled clean IDs for a bug, in stable order."""
+    clean = json.loads((ROOT / "clean_catalog_subset.json").read_text())
+    if bug_id not in clean:
+        raise ValueError(f"No bundled clean patch IDs for {bug_id!r}. Supported bugs: {', '.join(clean)}.")
+    return clean[bug_id]
 
 
 def resolve(patch_id, cases):
@@ -52,9 +68,12 @@ def resolve(patch_id, cases):
         return patch_id
     if patch_id in KNOWN:
         return KNOWN[patch_id]
+    for case_id, spec in cases.items():
+        if spec.get("catalog_patch_id") == patch_id:
+            return case_id
     parts = patch_id.split("/")
     if len(parts) != 4 or parts[0] != "BGP32" or parts[1] not in RECIPES:
-        raise ValueError(f"No preparation recipe for {patch_id!r}. Supported: BGP32 Scrapy 29, Black 10, Black 19, and The Fuck 9.")
+        raise ValueError(f"No preparation recipe for {patch_id!r}. Supported BGP32 bugs: {', '.join(RECIPES)}.")
     index = json.loads((ROOT / "catalog_subset.json").read_text())
     if patch_id not in index:
         raise ValueError(f"No extracted .patch file was bundled for {patch_id!r}.")
@@ -65,7 +84,7 @@ def resolve(patch_id, cases):
     directory.mkdir(parents=True, exist_ok=True)
     recipe = ROOT / base["directory"]
     for name in ("adapter.py", "sampler.py", "description.txt", "original.py.txt",
-                 "existing-tests.py.txt", "requirements.lock"):
+                 "existing-tests.py.txt", "requirements.lock", "unittest_launcher.py"):
         if (recipe / name).is_file():
             shutil.copyfile(recipe / name, directory / name)
     entry = index[patch_id]

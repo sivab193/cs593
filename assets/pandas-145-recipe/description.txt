@@ -1,0 +1,1 @@
+Multiply numeric dataframe columns by a timedelta Series with some missing entries. Give a small numeric matrix and one timedelta string or null per column. Observe the dtypes and values. Cases use strings encoding JSON.
