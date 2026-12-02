@@ -128,9 +128,9 @@ Switch PREPARE_ONLY to False to run the batch. Purdue RCAC is the default
 provider, qwen3.8:27b is the default model, and the Colab secret is
 GENAI_API_KEY. Use a fresh batch name for a new experiment.
 
-The asset ZIP bundles 673 exact local patch-file matches from BGP32.
+The asset ZIP bundles 675 exact local patch-file matches from BGP32.
 Recipes are available for Scrapy 29, Black 10, Black 19, The Fuck 9, and
-Luigi 22. The default smoke batch exercises the URL,
+Luigi 22, plus Scrapy 6 and Tornado 14. The default smoke batch exercises the URL,
 Python formatter, multiple regression files, and pytest paths.
 Function-relative patches are applied only if every old hunk matches
 uniquely. New imports start with an uncertain correctness label.
@@ -156,6 +156,26 @@ Use a fresh batch name with this schema and apply it to both conditions.
 Previous free-form RCAC runs use different request settings and should
 remain separate from the new batch. The runner saves raw responses and
 logs the API finish reason when generation cannot be parsed.
+
+## Validate a wave of new recipes
+
+Register one representative candidate for each drafted bug and rebuild the
+assets ZIP. With the official Colab CLI already signed in, run the helper
+from the repository root:
+
+```bash
+python3 tools/preflight_recipes.py --assets dist/patchverifier_colab_assets.zip \
+  --session recipe-wave-1 --out /tmp/patchverifier-recipe-wave-1 \
+  'BGP32/luigi-22/cfg-110110101/response_14'
+```
+
+Add more patch IDs to check more recipes. Each gets the same setup, baseline,
+and candidate/reference smoke check as Section 7. The helper uses one CPU
+session, proceeds to the next case after a recipe failure, downloads
+`evidence.zip` and stops the session. It records the assets ZIP checksum,
+per-case status, and available baseline and smoke logs. Use a new session
+name and output directory for a revised wave. Publish the validated assets
+and update the tracker once the checks pass.
 
 ## Automatic confirmation and grouped review
 

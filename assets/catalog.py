@@ -12,6 +12,8 @@ RECIPES = {
     "black-19": ("black19-recipe", "black.py"),
     "thefuck-9": ("thefuck9-recipe", "thefuck/rules/git_push.py"),
     "luigi-22": ("luigi22-recipe", "luigi/scheduler.py"),
+    "scrapy-6": ("scrapy6-recipe", "scrapy/pipelines/images.py"),
+    "tornado-14": ("tornado14-recipe", "tornado/ioloop.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -20,6 +22,8 @@ KNOWN = {
     "BGP32/scrapy-29/cfg-100000001/response_30": "scrapy29-response30",
     "BGP32/black-10/cfg-110110111/response_2": "black10-response2",
     "BGP32/luigi-22/cfg-110110101/response_14": "luigi22-recipe",
+    "BGP32/scrapy-6/cfg-110010101/response_25": "scrapy6-recipe",
+    "BGP32/tornado-14/cfg-100000001/response_1": "tornado14-recipe",
 }
 
 
@@ -49,7 +53,7 @@ def resolve(patch_id, cases):
     directory.mkdir(parents=True, exist_ok=True)
     recipe = ROOT / base["directory"]
     for name in ("adapter.py", "sampler.py", "description.txt", "original.py.txt",
-                 "existing-tests.py.txt", "requirements.lock"):
+                 "existing-tests.py.txt", "requirements.lock", "unittest_launcher.py"):
         if (recipe / name).is_file():
             shutil.copyfile(recipe / name, directory / name)
     entry = index[patch_id]

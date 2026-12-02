@@ -421,6 +421,9 @@
     "BGP32/scrapy-29/cfg-100110101/response_8",
     "BGP32/scrapy-29/cfg-100110101/response_9"
   ],
+  "scrapy-6": [
+    "BGP32/scrapy-6/cfg-110010101/response_25"
+  ],
   "thefuck-9": [
     "BGP32/thefuck-9/cfg-100000001/response_10",
     "BGP32/thefuck-9/cfg-100000001/response_13",
@@ -623,5 +626,8 @@
     "BGP32/thefuck-9/cfg-100111111/response_28",
     "BGP32/thefuck-9/cfg-100111111/response_7",
     "BGP32/thefuck-9/cfg-100111111/response_8"
+  ],
+  "tornado-14": [
+    "BGP32/tornado-14/cfg-100000001/response_1"
   ]
 }

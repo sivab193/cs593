@@ -226,13 +226,14 @@ def api_call(provider, model, message, key):
             raise RuntimeError(f"{provider} API HTTP {error.code}: {detail}") from None
 
 
-def command(args, cwd=None, timeout=180, check=True):
+def command(args, cwd=None, timeout=180, check=True, merge_stderr=True):
     result = subprocess.run(
         [str(arg) for arg in args], cwd=cwd, text=True, timeout=timeout,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT if merge_stderr else subprocess.PIPE,
     )
     if check and result.returncode:
-        raise RuntimeError(f"{args[0]} exited with {result.returncode}\n{result.stdout[-4000:]}")
+        logs = result.stdout + (result.stderr or "")
+        raise RuntimeError(f"{args[0]} exited with {result.returncode}\n{logs[-4000:]}")
     return result
 
 
@@ -292,6 +293,9 @@ def baseline(spec, python, trees):
         runner = spec.get("test_runner", "unittest")
         if runner == "unittest":
             args = [python, "-m", "unittest", "-v", target]
+            launcher = ASSETS / spec["directory"] / "unittest_launcher.py"
+            if launcher.is_file():
+                args = [python, launcher, target]
         elif runner == "pytest":
             args = [python, "-m", "pytest", "--assert=plain", "-v", target]
         else:
@@ -311,6 +315,8 @@ def baseline(spec, python, trees):
         and "Failed to import test module" not in buggy_log
         and "Ran 0 tests" not in results["candidate"]["log"]
         and "Ran 0 tests" not in results["fixed"]["log"]
+        and "OK (skipped=" not in results["candidate"]["log"]
+        and "OK (skipped=" not in results["fixed"]["log"]
     )
     return {"passed": passed, "records": results}
 
@@ -349,8 +355,11 @@ def screen(raw, excluded, allow_outer_whitespace=False):
 
 def execute(folder, python, tree, inputs_file, output_file):
     started = time.perf_counter()
-    completed = command([python, folder / "adapter.py", "--inputs", inputs_file], cwd=tree, timeout=90)
+    completed = command([python, folder / "adapter.py", "--inputs", inputs_file],
+                        cwd=tree, timeout=90, merge_stderr=False)
     parsed = json.loads(completed.stdout)
+    if completed.stderr:
+        parsed["stderr"] = completed.stderr
     parsed["seconds"] = time.perf_counter() - started
     save(output_file, parsed)
     return parsed["rows"]
