@@ -517,5 +517,27 @@
     ],
     "smoke_input": "{\"groups\": [1, 1, 2, 2], \"values\": [1, null, 3, 5], \"dtype\": \"Int64\", \"function\": \"sum\", \"form\": \"direct\"}",
     "policy": "groupby-review-v1"
+  },
+  "keras3-recipe": {
+    "directory": "keras3-recipe",
+    "repository": "https://github.com/keras-team/keras.git",
+    "buggy": "c0d1709cbae3d05efc6dd224230012bc120be8e5",
+    "fixed": "c13d2723d01212d09dfdda39b0ad439803ec9230",
+    "catalog_patch_id": "BGP32/keras-3/cfg-100000011/response_15",
+    "patch_source": "Maniple BGP32/keras/3/100000011/response_15.json",
+    "function_patch_target": "keras/models.py",
+    "python": "3.7.3",
+    "test_file": "tests/keras/test_sequential_model.py",
+    "test_module": "tests/keras/test_sequential_model.py::test_clone_functional_model_with_multi_outputs",
+    "bug_test": "tests/keras/test_sequential_model.py::test_clone_functional_model_with_multi_outputs",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "keras/models.py",
+    "prompt_source_marker": "def _clone_functional_model(",
+    "excluded_inputs": [],
+    "smoke_input": "swap",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "model-clone-review-v1"
   }
 }

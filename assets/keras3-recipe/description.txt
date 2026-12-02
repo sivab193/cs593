@@ -1,0 +1,10 @@
+Input is a model scenario name: `swap`, `single`, or `identity_multi`. The
+adapter builds the matching small functional Keras model and calls
+`keras.models.clone_model`, returning the number of outputs and their shapes, or
+the exception. The `swap` scenario reproduces keras-3 (GH): a custom
+multi-input/multi-output layer without masking support. The buggy
+`_clone_functional_model` unconditionally calls `layer.compute_mask(...)` and
+raises; the candidate drops the mask computation and the developer fix guards it
+with `layer.supports_masking`, so both clone successfully. The candidate patch is
+the function-relative Maniple whole-function replacement of
+`keras/models.py::_clone_functional_model`.
