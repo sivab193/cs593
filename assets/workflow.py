@@ -46,11 +46,11 @@ def prepare_cases(case_ids, directory, cache):
                 report[case_id] = {"status": "baseline_failed"}
                 continue
             spec, folder = case_assets(case_id)
-            smoke = {
+            smoke = spec.get("smoke_input", {
                 "scrapy-host-v1": "https://example.com/patchverifier",
                 "formatting-review-v1": "def sample():\n    # A comment\n    return 1\n",
                 "git-suggestion-review-v1": '["git push --quiet", "origin", "feature"]',
-            }.get(spec["policy"])
+            }.get(spec["policy"]))
             if smoke is not None:
                 scratch = directory / case_id
                 inputs = (scratch / "smoke.inputs.json").resolve()

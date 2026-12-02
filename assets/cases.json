@@ -104,5 +104,27 @@
     "label": "uncertain",
     "label_evidence": "Archived candidate. Independent correctness review pending.",
     "policy": "git-suggestion-review-v1"
+  },
+  "luigi22-recipe": {
+    "directory": "luigi22-recipe",
+    "repository": "https://github.com/spotify/luigi.git",
+    "buggy": "9c4c47ae449593c55fb67ce51115d0be1fecb163",
+    "fixed": "2db9768958c9665c2bb78f040054a25534205fc4",
+    "catalog_patch_id": "BGP32/luigi-22/cfg-110110101/response_14",
+    "patch_source": "Maniple BGP32/luigi/22/110110101/response_14.patch",
+    "function_patch_target": "luigi/scheduler.py",
+    "python": "3.8.20",
+    "test_file": "test/scheduler_test.py",
+    "test_module": "test/scheduler_test.py::SchedulerTest::test_worker_prune_after_init",
+    "bug_test": "test/scheduler_test.py::SchedulerTest::test_worker_prune_after_init",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "TypeError",
+    "prompt_source_file": "luigi/scheduler.py",
+    "prompt_source_marker": "def __init__(self, worker_id, last_active=None):",
+    "excluded_inputs": [],
+    "smoke_input": "{\"last_active\": 0, \"disconnect_delay\": 10}",
+    "label": "uncertain",
+    "label_evidence": "Exact archived candidate ID. Independent correctness review is pending.",
+    "policy": "luigi-worker-review-v1"
   }
 }

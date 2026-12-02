@@ -1,4 +1,4 @@
-"""Resolve exact archived patch IDs using the two tested bug recipes."""
+"""Resolve exact archived patch IDs using bundled bug recipes."""
 import hashlib
 import json
 import re
@@ -11,6 +11,7 @@ RECIPES = {
     "black-10": ("black10-response2", "blib2to3/pgen2/driver.py"),
     "black-19": ("black19-recipe", "black.py"),
     "thefuck-9": ("thefuck9-recipe", "thefuck/rules/git_push.py"),
+    "luigi-22": ("luigi22-recipe", "luigi/scheduler.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -18,7 +19,16 @@ KNOWN = {
     "BGP32/scrapy-29/cfg-100110001/response_23": "scrapy29-response23",
     "BGP32/scrapy-29/cfg-100000001/response_30": "scrapy29-response30",
     "BGP32/black-10/cfg-110110111/response_2": "black10-response2",
+    "BGP32/luigi-22/cfg-110110101/response_14": "luigi22-recipe",
 }
+
+
+def clean_patch_ids(bug_id):
+    """Return the bundled clean IDs for a bug, in stable order."""
+    clean = json.loads((ROOT / "clean_catalog_subset.json").read_text())
+    if bug_id not in clean:
+        raise ValueError(f"No bundled clean patch IDs for {bug_id!r}. Supported bugs: {', '.join(clean)}.")
+    return clean[bug_id]
 
 
 def resolve(patch_id, cases):
@@ -28,7 +38,7 @@ def resolve(patch_id, cases):
         return KNOWN[patch_id]
     parts = patch_id.split("/")
     if len(parts) != 4 or parts[0] != "BGP32" or parts[1] not in RECIPES:
-        raise ValueError(f"No preparation recipe for {patch_id!r}. Supported: BGP32 Scrapy 29, Black 10, Black 19, and The Fuck 9.")
+        raise ValueError(f"No preparation recipe for {patch_id!r}. Supported BGP32 bugs: {', '.join(RECIPES)}.")
     index = json.loads((ROOT / "catalog_subset.json").read_text())
     if patch_id not in index:
         raise ValueError(f"No extracted .patch file was bundled for {patch_id!r}.")

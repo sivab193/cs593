@@ -10,9 +10,15 @@ PatchVerifier studies whether showing a candidate patch to an LLM helps it gener
 4. In section 7, keep the four prefilled catalog IDs for the pilot or paste your assigned IDs. Set a unique batch name and run with `PREPARE_ONLY = True`. This checks out the versions, applies the patch, runs the baseline tests, and tries a smoke input without using the API.
 5. Set `PREPARE_ONLY = False` and rerun section 7. Review flagged groups in section 8 and export the batch ZIP. Send the ZIP to the coordinator, who merges reviewed runs in section 6.
 
+To sweep a bug's bundled clean candidates, set `CLEAN_BUG_ID` in Section 7
+and advance `CLEAN_START` by `CLEAN_LIMIT` after each batch. Use a unique
+batch name for every slice. This option selects 615 clean IDs across the five
+bugs with recipes. The tracker also lists catalog entries that still need
+patch files. Each selected patch still goes through preflight.
+
 ## What’s available
 
-- [Runner and case assets](assets/) cover Scrapy 29, Black 10, Black 19, and The Fuck 9. The bundled index contains **523 Maniple patch IDs**. Preflight and independent correctness evidence determine eligibility for evaluation.
+- [Runner and case assets](assets/) include the four pilot recipes and a Luigi 22 recipe verified in hosted Colab. The bundled index contains **673 Maniple patch IDs**. Preflight and independent correctness evidence determine eligibility for evaluation.
 - [Workflow documentation](docs/workflow.md) describes the notebook, result format, and how to add case recipes.
 - [Reviewed four-case pilot summary](results/four-case-types-1-results.csv) contains 12 condition rows. The [results notes](results/README.md) explain which summaries are comparable.
 - [Catalog notes](catalog/README.md) describe the dataset sources and the pending cleaned catalog.

@@ -1,0 +1,14 @@
+Luigi's scheduler tracks when each worker was last active and prunes inactive workers.
+An omitted timestamp should allow a newly created worker to be checked without
+raising an exception. An explicit Unix timestamp, including epoch zero, should be
+preserved. A worker is eligible for pruning when its last-active timestamp plus
+the nonnegative disconnect delay is strictly earlier than the current time.
+
+Each input is a string containing a JSON object. Use the optional last_active key
+with a finite nonnegative number in seconds, or omit it to exercise the default.
+Use the required disconnect_delay key with a finite nonnegative number in seconds.
+Both values must be at most 2^53.
+The adapter fixes the clock at 1000000 seconds and observes the stored timestamp
+and whether pruning is indicated. The original test omits last_active and uses
+a disconnect delay of 10, so do not repeat that combination. No network access
+or scheduler state is needed for these inputs.
