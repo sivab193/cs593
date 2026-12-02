@@ -1,0 +1,4 @@
+Input is a JSON object whose `kind` is `datetime` or `timedelta`. The adapter
+constructs a one-element NaT array and requests conversion to `int64`, reporting
+the returned value or exception. Both datetimelike branches are sampled;
+candidate correctness remains uncertain.

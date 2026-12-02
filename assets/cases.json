@@ -348,5 +348,42 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "pandas-pivot-v1"
+  },
+  "pandas-101-recipe": {
+    "directory": "pandas-101-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "765d8db7eef1befef33f4c99d3e206d26e8444c8",
+    "fixed": "27b713ba677869893552cbeff6bc98a5dd231950",
+    "catalog_patch_id": "BGP32/pandas-101/cfg-100010001/response_16",
+    "patch_source": "Maniple BGP32/pandas/101/100010001/response_16.json",
+    "function_patch_target": "pandas/core/dtypes/cast.py",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/dtypes/test_common.py",
+    "test_module": "pandas/tests/dtypes/test_common.py::test_astype_nansafe",
+    "bug_test": "pandas/tests/dtypes/test_common.py::test_astype_nansafe",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "DID NOT RAISE",
+    "prompt_source_file": "pandas/core/dtypes/cast.py",
+    "prompt_source_marker": "def astype_nansafe(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"kind\":\"datetime\"}",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "pandas-nat-int-v1"
   }
 }

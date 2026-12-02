@@ -1,0 +1,12 @@
+--- Original
++++ Replacement
+@@ -33,2 +33,4 @@
+             return tslib.ints_to_pydatetime(arr.view(np.int64))
+         elif dtype == np.int64:
++            if np.isnat(arr).any():
++                raise ValueError("Cannot convert NaT values to integer")
+@@ -46,2 +48,4 @@
+         elif dtype == np.int64:
++            if np.isnat(arr).any():
++                raise ValueError("Cannot convert NaT values to integer")
+             return arr.view(dtype)
