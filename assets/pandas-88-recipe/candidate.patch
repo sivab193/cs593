@@ -1,0 +1,31 @@
+--- Original
++++ Replacement
+@@ -98,9 +98,10 @@
+-        index_names = agged.index.names[: len(index)]
+-        to_unstack = []
+-        for i in range(len(index), len(keys)):
+-            name = agged.index.names[i]
+-            if name is None or name in index_names:
+-                to_unstack.append(i)
+-            else:
+-                to_unstack.append(name)
+-        table = agged.unstack(to_unstack)
++        if not isinstance(table.index, MultiIndex):
++            index_names = agged.index.names[: len(index)]
++            to_unstack = []
++            for i in range(len(index), len(keys)):
++                name = agged.index.names[i]
++                if name is None or name in index_names:
++                    to_unstack.append(i)
++                else:
++                    to_unstack.append(name)
++            table = agged.unstack(to_unstack)
+@@ -109,1 +110,1 @@
+-        if table.index.nlevels > 1:
++        if isinstance(table.index, MultiIndex):
+@@ -115,1 +116,1 @@
+-        if table.columns.nlevels > 1:
++        if isinstance(table.columns, MultiIndex):
+@@ -147,1 +148,2 @@
+         and (table.columns.nlevels > 1)
++        and not isinstance(table.columns, MultiIndex)

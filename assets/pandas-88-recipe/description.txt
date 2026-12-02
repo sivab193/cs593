@@ -1,0 +1,4 @@
+Input is a JSON object with `columns: ["a", "b"]` and three `records` rows of
+`[a, b, value]`. The adapter calls `pivot_table` without an index and reports
+the resulting index, column labels, and values. This covers the columns-only
+MultiIndex regression; candidate correctness remains uncertain.

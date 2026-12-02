@@ -311,5 +311,42 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "unstack-review-v1"
+  },
+  "pandas-88-recipe": {
+    "directory": "pandas-88-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "698920f1d7ec40eaa025b7ccd0e4e2f78bcb89c8",
+    "fixed": "586bcb16023ae870b0ad7769f6d9077903705486",
+    "catalog_patch_id": "BGP32/pandas-88/cfg-101000111/response_6",
+    "patch_source": "Maniple BGP32/pandas/88/101000111/response_6.json",
+    "function_patch_target": "pandas/core/reshape/pivot.py",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/reshape/test_pivot.py",
+    "test_module": "pandas/tests/reshape/test_pivot.py::TestPivotTable::test_pivot_table_multiindex_only",
+    "bug_test": "pandas/tests/reshape/test_pivot.py::TestPivotTable::test_pivot_table_multiindex_only",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AttributeError",
+    "prompt_source_file": "pandas/core/reshape/pivot.py",
+    "prompt_source_marker": "def pivot_table(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"columns\":[\"a\",\"b\"],\"records\":[[1,1,4],[2,2,5],[3,3,6]]}",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "pandas-pivot-v1"
   }
 }

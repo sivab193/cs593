@@ -18,6 +18,7 @@ RECIPES = {
     "matplotlib-3": ("matplotlib3-recipe", "lib/matplotlib/markers.py"),
     "pandas-21": ("pandas21-recipe", "pandas/core/series.py"),
     "pandas-84": ("pandas84-recipe", "pandas/core/reshape/reshape.py"),
+    "pandas-88": ("pandas-88-recipe", "pandas/core/reshape/pivot.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -32,6 +33,7 @@ KNOWN = {
     "BGP32/matplotlib-3/cfg-110111111/response_2": "matplotlib3-recipe",
     "BGP32/pandas-21/cfg-101110111/response_16": "pandas21-recipe",
     "BGP32/pandas-84/cfg-100111111/response_29": "pandas84-recipe",
+    "BGP32/pandas-88/cfg-101000111/response_6": "pandas-88-recipe",
 }
 
 
