@@ -235,5 +235,44 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "marker-fill-review-v1"
+  },
+  "pandas21-recipe": {
+    "directory": "pandas21-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "4071c3b872e4ef98a2a2d7c752dd5d2030c4df6e",
+    "fixed": "56d0934092b8296c90f940c56fce3b731e0de81b",
+    "catalog_patch_id": "BGP32/pandas-21/cfg-101110111/response_16",
+    "patch_source": "Maniple BGP32/pandas-21/cfg-101110111/response_16.json",
+    "function_patch_target": "pandas/core/series.py",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/series/indexing/test_getitem.py",
+    "test_module": "pandas/tests/series/indexing/test_getitem.py::TestSeriesGetitemListLike::test_getitem_no_matches",
+    "bug_test": "pandas/tests/series/indexing/test_getitem.py::TestSeriesGetitemListLike::test_getitem_no_matches",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Failed",
+    "prompt_source_file": "pandas/core/series.py",
+    "prompt_source_marker": "def _get_with(",
+    "excluded_inputs": [
+      "{\"values\": [\"A\", \"B\"], \"index\": [0, 1], \"key\": [\"C\"]}"
+    ],
+    "smoke_input": "{\"values\": [1, 2], \"index\": [\"a\", \"b\"], \"key\": [\"a\"]}",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "series-indexing-review-v1"
   }
 }

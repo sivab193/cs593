@@ -1,0 +1,9 @@
+--- Original
++++ Replacement
+@@ -38,5 +38,5 @@
+     if isinstance(key, list):
+         # handle the dup indexing case GH#4246
+         return self.loc[key]
+ 
+-    return self.reindex(key)
++    return self.loc[key]

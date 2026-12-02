@@ -1,0 +1,2 @@
+Input contains Series values, labels, and a list-like lookup key. The adapter
+returns the selected labels and values or the observed exception.

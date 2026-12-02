@@ -16,6 +16,7 @@ RECIPES = {
     "fastapi-6": ("fastapi6-recipe", "fastapi/dependencies/utils.py"),
     "luigi-24": ("luigi24-recipe", "luigi/contrib/spark.py"),
     "matplotlib-3": ("matplotlib3-recipe", "lib/matplotlib/markers.py"),
+    "pandas-21": ("pandas21-recipe", "pandas/core/series.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -28,6 +29,7 @@ KNOWN = {
     "BGP32/fastapi-6/cfg-100101001/response_14": "fastapi6-recipe",
     "BGP32/luigi-24/cfg-110111001/response_15": "luigi24-recipe",
     "BGP32/matplotlib-3/cfg-110111111/response_2": "matplotlib3-recipe",
+    "BGP32/pandas-21/cfg-101110111/response_16": "pandas21-recipe",
 }
 
 
