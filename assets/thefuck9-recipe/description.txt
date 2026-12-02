@@ -1,0 +1,7 @@
+The Fuck's git_push rule returns a text suggestion for a failed git push.
+An upstream flag without an argument must not raise an IndexError. Preserve
+unrelated flags in the suggested result where applicable. The adapter
+supplies a simulated missing-upstream error message and compares suggestion
+strings. Each input must be a JSON string encoding a three-string array
+[original command, remote name, branch name]. Use simple git push commands
+and plain remote and branch names. Do not reuse the existing test examples.

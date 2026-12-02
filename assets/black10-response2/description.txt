@@ -1,0 +1,6 @@
+BugsInPy Black bug 10 concerns comment indentation when source uses tabs.
+Black formats a complete Python source string. A standalone comment in an
+indented block should stay with the block it describes after formatting.
+Each input must be a small, syntactically valid Python snippet as a JSON
+string, with newlines and tabs escaped as JSON requires. Include comments
+and avoid reproducing the existing regression test fixture.

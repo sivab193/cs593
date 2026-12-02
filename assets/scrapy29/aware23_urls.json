@@ -1,0 +1,7 @@
+[
+  "file:///tmp/bar.txt",
+  "file:///tmp/foo%20bar.txt?download=1",
+  "file://localhost/tmp/bar.txt",
+  "https://example.com:8443/path?x=1",
+  "http://[::1]:8080/path"
+]

@@ -1,0 +1,47 @@
+{
+  "checkout": "/pilot/cases/scrapy29-fixed",
+  "source_file": "/pilot/cases/scrapy29-fixed/scrapy/utils/request.py",
+  "python": "3.8.20",
+  "rows": [
+    {
+      "input": "file:///tmp/space%20name.txt",
+      "normalized_url": "file:///tmp/space%20name.txt",
+      "parsed_hostname": null,
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/space%20name.txt HTTP/1.1\r\nHost: \r\n\r\n"
+    },
+    {
+      "input": "file://localhost/tmp/foo.txt",
+      "normalized_url": "file://localhost/tmp/foo.txt",
+      "parsed_hostname": "localhost",
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/foo.txt HTTP/1.1\r\nHost: localhost\r\n\r\n"
+    },
+    {
+      "input": "ftp://localhost:2121/tmp/foo.txt",
+      "normalized_url": "ftp://localhost:2121/tmp/foo.txt",
+      "parsed_hostname": "localhost",
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/foo.txt HTTP/1.1\r\nHost: localhost\r\n\r\n"
+    },
+    {
+      "input": "http://localhost/tmp/foo.txt",
+      "normalized_url": "http://localhost/tmp/foo.txt",
+      "parsed_hostname": "localhost",
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/foo.txt HTTP/1.1\r\nHost: localhost\r\n\r\n"
+    },
+    {
+      "input": "https://[::1]/tmp/foo.txt",
+      "normalized_url": "https://::1/tmp/foo.txt",
+      "parsed_hostname": null,
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/foo.txt HTTP/1.1\r\nHost: \r\n\r\n"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Black's formatter handles blank lines around decorators and comments.
+When a standalone comment separates two decorators for the same definition,
+the formatter should preserve that association without inserting an
+unnecessary blank line between the comment and the following decorator.
+Provide small complete Python source snippets as JSON strings. Preserve
+source line breaks after JSON decoding. Do not duplicate the existing test.

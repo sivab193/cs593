@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+cache/
+runs/
+batches/
+resolved/
+patchverifier_work/
+*.zip
+!dist/patchverifier_colab_assets.zip
+!catalog/patch_dataset_catalog_clean.zip

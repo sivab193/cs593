@@ -1,0 +1,13 @@
+case,seed,label,condition,proposed,executed,usable,excluded,ambiguous,pending_reviews,fault_found,auto_confirmed_inputs,prompt_tokens,completion_tokens,execution_seconds,generation_seconds
+black-19-3f16cf42e78362f2,42,uncertain,aware,5,5,4,0,1,0,1,0,1333,485,1.6913652389998788,9.034475430999919
+black-19-3f16cf42e78362f2,42,uncertain,blind,5,5,5,0,0,0,0,0,806,443,1.7298922469999525,8.848413012000037
+black-19-3f16cf42e78362f2,42,uncertain,random,5,5,3,0,2,0,0,0,,,1.716165042000057,
+black10-response2,42,uncertain,aware,5,5,5,0,0,0,0,0,910,503,2.1560643819998404,11.754089828999895
+black10-response2,42,uncertain,blind,5,5,5,0,0,0,0,0,738,390,2.0998119249998126,7.27026163000005
+black10-response2,42,uncertain,random,5,5,5,0,0,0,0,0,,,2.096555337999689,
+scrapy29-response30,42,incorrect,aware,5,5,2,0,3,0,1,0,1791,432,0.9304753849999088,7.882105994000085
+scrapy29-response30,42,incorrect,blind,5,5,3,0,2,0,1,0,1561,311,0.9875523390001035,6.6472251279999455
+scrapy29-response30,42,incorrect,random,5,5,5,0,0,0,0,0,,,0.940283478000083,
+thefuck9-recipe,42,uncertain,aware,5,5,5,0,0,0,0,0,969,398,0.3492965870000262,7.77658322100001
+thefuck9-recipe,42,uncertain,blind,5,5,5,0,0,0,0,0,721,412,0.33660373299994717,8.159923700000036
+thefuck9-recipe,42,uncertain,random,5,5,5,0,0,0,0,0,,,0.35801951099983853,

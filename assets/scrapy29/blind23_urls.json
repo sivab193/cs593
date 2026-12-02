@@ -1,0 +1,7 @@
+[
+  "file:///tmp/space%20name.txt",
+  "file://localhost/tmp/foo.txt",
+  "ftp://localhost:2121/tmp/foo.txt",
+  "http://localhost/tmp/foo.txt",
+  "https://[::1]/tmp/foo.txt"
+]

@@ -1,0 +1,4 @@
+checkout: /pilot/cases/scrapy29-buggy
+url: https://example.com/path
+actual: b'GET /path HTTP/1.1\r\nHost: example.com\r\n\r\n'
+PASS: HTTPS Host header present

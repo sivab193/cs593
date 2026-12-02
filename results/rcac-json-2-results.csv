@@ -1,0 +1,7 @@
+case,seed,label,condition,proposed,executed,usable,excluded,ambiguous,pending_reviews,fault_found,prompt_tokens,completion_tokens,execution_seconds,generation_seconds
+black10-response2,42,uncertain,aware,5,5,5,0,0,0,0,910,679,3.2070190429999457,14.018400186999997
+black10-response2,42,uncertain,blind,5,5,0,5,0,0,0,738,474,0.10253036899985091,9.760023280999803
+black10-response2,42,uncertain,random,5,5,5,0,0,0,0,,,2.3534357060000275,
+scrapy29-response30,42,incorrect,aware,5,3,1,2,2,0,1,1791,438,0.9531606090001787,10.361938195999983
+scrapy29-response30,42,incorrect,blind,5,5,3,0,2,0,1,1561,312,0.9390379579999717,6.4405802620001396
+scrapy29-response30,42,incorrect,random,5,5,5,0,0,0,0,,,0.947843961999979,

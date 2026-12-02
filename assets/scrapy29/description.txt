@@ -1,0 +1,11 @@
+You are proposing new test inputs for BugsInPy Scrapy bug 29.
+
+Function: `scrapy.utils.request.request_httprepr(request)` returns a byte
+representation of a request. The original implementation crashes for a
+`file:///tmp/foo.txt` URL because that URL has no hostname. The existing
+regression test also calls the function with
+`ftp://localhost/tmp/foo.txt`. It requires the function not to crash;
+the exact representation of a non-HTTP request is unspecified.
+
+Each input must be a complete URL string. For HTTP and HTTPS URLs,
+include a hostname. The two URLs in the regression test are already covered.

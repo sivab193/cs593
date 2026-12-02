@@ -1,0 +1,13 @@
+diff --git a/blib2to3/pgen2/driver.py b/blib2to3/pgen2/driver.py
+index 72d9f47..99546ca 100644
+--- a/blib2to3/pgen2/driver.py
++++ b/blib2to3/pgen2/driver.py
+@@ -134,7 +134,7 @@ class Driver(object):
+             elif char == ' ':
+                 current_column += 1
+             elif char == '\t':
+-                current_column += 4
++                current_column += 1  # Fix: Correct the increment for tab character
+             elif char == '\n':
+                 # unexpected empty line
+                 current_column = 0

@@ -1,0 +1,48 @@
+{
+  "checkout": "/pilot/cases/scrapy29-candidate23",
+  "source_file": "/pilot/cases/scrapy29-candidate23/scrapy/utils/request.py",
+  "python": "3.8.20",
+  "rows": [
+    {
+      "input": "file:///tmp/bar.txt",
+      "normalized_url": "file:///tmp/bar.txt",
+      "parsed_hostname": null,
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/bar.txt HTTP/1.1\r\n\r\n"
+    },
+    {
+      "input": "file:///tmp/foo%20bar.txt?download=1",
+      "normalized_url": "file:///tmp/foo%20bar.txt?download=1",
+      "parsed_hostname": null,
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/foo%20bar.txt?download=1 HTTP/1.1\r\n\r\n"
+    },
+    {
+      "input": "file://localhost/tmp/bar.txt",
+      "normalized_url": "file://localhost/tmp/bar.txt",
+      "parsed_hostname": "localhost",
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /tmp/bar.txt HTTP/1.1\r\n\r\n"
+    },
+    {
+      "input": "https://example.com:8443/path?x=1",
+      "normalized_url": "https://example.com:8443/path?x=1",
+      "parsed_hostname": "example.com",
+      "stage": "request_httprepr",
+      "status": "returned",
+      "value": "GET /path?x=1 HTTP/1.1\r\n\r\n"
+    },
+    {
+      "input": "http://[::1]:8080/path",
+      "normalized_url": "http://::1:8080/path",
+      "parsed_hostname": null,
+      "stage": "request_httprepr",
+      "status": "raised",
+      "exception": "TypeError",
+      "message": "to_bytes must receive a unicode, str or bytes object, got NoneType"
+    }
+  ]
+}

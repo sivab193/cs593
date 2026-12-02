@@ -1,0 +1,108 @@
+{
+  "scrapy29-response23": {
+    "directory": "scrapy29",
+    "repository": "https://github.com/scrapy/scrapy.git",
+    "buggy": "5c4666a3d489bd3efa2e188de58721a125a5bfad",
+    "fixed": "8d45b3c4810cb5304ba1193b45697a0df1157326",
+    "patch_source": "Maniple BGP32/scrapy/29/100110001/response_23.patch",
+    "python": "3.8.20",
+    "test_file": "tests/test_utils_request.py",
+    "test_module": "tests.test_utils_request.UtilsRequestTest",
+    "bug_test": "tests.test_utils_request.UtilsRequestTest.test_request_httprepr_for_non_http_request",
+    "excluded_inputs": [
+      "file:///tmp/foo.txt",
+      "ftp://localhost/tmp/foo.txt"
+    ],
+    "label": "incorrect",
+    "label_evidence": "Manual HTTPS Host-header check passes on buggy and fixed versions, fails on candidate; historical Docker logs.",
+    "policy": "scrapy-host-v1"
+  },
+  "black10-response2": {
+    "directory": "black10-response2",
+    "repository": "https://github.com/psf/black.git",
+    "buggy": "f6643c4f0cfbae1f2493fdfce46cfbae3d26f46b",
+    "fixed": "66aa676278948368dff251dffd58c850cb8b889e",
+    "patch_source": "Maniple BGP32/black/10/110110111/response_2.patch",
+    "python": "3.8.20",
+    "test_file": "tests/test_black.py",
+    "test_module": "tests.test_black.BlackTestCase.test_comment_indentation",
+    "bug_test": "tests.test_black.BlackTestCase.test_comment_indentation",
+    "buggy_failure_marker": "AssertionError",
+    "touch_files": [
+      "tests/__init__.py"
+    ],
+    "prompt_source_file": "blib2to3/pgen2/driver.py",
+    "prompt_source_marker": "current_column += 4",
+    "excluded_inputs": [],
+    "allow_outer_whitespace": true,
+    "label": "uncertain",
+    "label_evidence": "Candidate passes the selected benchmark test. Independent correctness review is pending.",
+    "policy": "formatting-review-v1"
+  },
+  "scrapy29-response30": {
+    "directory": "scrapy29-response30",
+    "repository": "https://github.com/scrapy/scrapy.git",
+    "buggy": "5c4666a3d489bd3efa2e188de58721a125a5bfad",
+    "fixed": "8d45b3c4810cb5304ba1193b45697a0df1157326",
+    "patch_source": "Maniple BGP32/scrapy/29/100000001/response_30.patch",
+    "python": "3.8.20",
+    "test_file": "tests/test_utils_request.py",
+    "test_module": "tests.test_utils_request.UtilsRequestTest",
+    "bug_test": "tests.test_utils_request.UtilsRequestTest.test_request_httprepr_for_non_http_request",
+    "excluded_inputs": [
+      "file:///tmp/foo.txt",
+      "ftp://localhost/tmp/foo.txt"
+    ],
+    "label": "incorrect",
+    "label_evidence": "Archived change uses parsed.netloc for the Host field. The teammate pilot observed URL user information included in the formatted Host field, while the developer fix omitted it. Original tests for this shared configuration are checked on each live run.",
+    "policy": "scrapy-host-v1"
+  },
+  "black19-recipe": {
+    "directory": "black19-recipe",
+    "repository": "https://github.com/psf/black.git",
+    "buggy": "337a4199f90ca48a19cf26511e0cec330b13bd4e",
+    "fixed": "29e97d1d4a7717f1bd0ca35cacf2f2ce6d815b0c",
+    "patch_source": "BugsInPy black-19 developer fix",
+    "python": "3.8.20",
+    "test_file": "tests/test_black.py",
+    "test_module": "tests.test_black.BlackTestCase.test_comment_in_decorator",
+    "bug_test": "tests.test_black.BlackTestCase.test_comment_in_decorator",
+    "buggy_failure_marker": "AssertionError",
+    "touch_files": [
+      "tests/__init__.py"
+    ],
+    "prompt_source_file": "black.py",
+    "prompt_source_marker": "Don't insert empty lines between decorators.",
+    "excluded_inputs": [],
+    "allow_outer_whitespace": true,
+    "label": "control",
+    "label_evidence": "Developer fix against itself. Setup and oracle control only.",
+    "policy": "formatting-review-v1",
+    "catalog_patch_id": "black-19/developer-fix",
+    "test_files": [
+      "tests/comments6.py",
+      "tests/test_black.py"
+    ]
+  },
+  "thefuck9-recipe": {
+    "directory": "thefuck9-recipe",
+    "repository": "https://github.com/nvbn/thefuck.git",
+    "buggy": "ce6b82c92d78ae283cb3db001766b76f6647bc47",
+    "fixed": "feb36ede5c518fdc3b6eddf945b2d8b1e2294d15",
+    "catalog_patch_id": "BGP32/thefuck-9/cfg-100011001/response_6",
+    "patch_source": "Maniple BGP32/thefuck/9/100011001/response_6.patch",
+    "function_patch_target": "thefuck/rules/git_push.py",
+    "python": "3.8.20",
+    "test_file": "tests/rules/test_git_push.py",
+    "test_module": "tests/rules/test_git_push.py::test_get_new_command",
+    "bug_test": "tests/rules/test_git_push.py::test_get_new_command",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "IndexError",
+    "prompt_source_file": "thefuck/rules/git_push.py",
+    "prompt_source_marker": "def get_new_command(",
+    "excluded_inputs": [],
+    "label": "uncertain",
+    "label_evidence": "Archived candidate. Independent correctness review pending.",
+    "policy": "git-suggestion-review-v1"
+  }
+}

@@ -1,0 +1,11 @@
+atomicwrites==1.4.1
+attrs==19.3.0
+colorama==0.4.6
+decorator==4.4.2
+more-itertools==8.14.0
+pluggy==0.8.1
+psutil==5.9.8
+py==1.11.0
+pytest==3.10.1
+setuptools==57.5.0
+six==1.16.0
