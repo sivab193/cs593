@@ -422,5 +422,44 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "pandas-blocks-v1"
+  },
+  "pandas34-recipe": {
+    "directory": "pandas34-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "python": "3.8.20",
+    "test_runner": "pytest",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "buggy": "02a134b2e4b12d7815554467107794384ac2ae1a",
+    "fixed": "cf9ec7854ecb80709804178e769425f02ddf8c64",
+    "catalog_patch_id": "BGP32/pandas-34/cfg-111110101/response_10",
+    "patch_source": "Maniple BGP32/pandas/34/111110101/response_10.json",
+    "function_patch_target": "pandas/core/resample.py",
+    "test_file": "pandas/tests/resample/test_datetime_index.py",
+    "test_module": "pandas/tests/resample/test_datetime_index.py::test_downsample_dst_at_midnight",
+    "bug_test": "pandas/tests/resample/test_datetime_index.py::test_downsample_dst_at_midnight",
+    "buggy_failure_marker": "AmbiguousTimeError",
+    "prompt_source_file": "pandas/core/resample.py",
+    "prompt_source_marker": "def _get_time_bins(",
+    "excluded_inputs": [
+      "{\"freq\": \"1D\", \"closed\": null, \"label\": null, \"agg\": \"mean\"}"
+    ],
+    "smoke_input": "{\"freq\": \"12H\", \"closed\": null, \"label\": null, \"agg\": \"sum\"}",
+    "policy": "resample-review-v1"
   }
 }

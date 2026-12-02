@@ -1,0 +1,11 @@
+--- Original
++++ Replacement
+@@ -23,7 +23,7 @@
+             end=last,
+             tz=ax.tz,
+             name=ax.name,
+-            ambiguous="infer",
++            ambiguous=True,  # Pass ambiguous=True to handle DST transition
+             nonexistent="shift_forward",
+         )
+ 
