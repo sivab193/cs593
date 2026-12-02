@@ -1,0 +1,1 @@
+Pass two int16 endpoints as a JSON array to observe the normalized limits produced by a colorbar. Use endpoints from -32768 through 32767. Cases use strings encoding JSON.

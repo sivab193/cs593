@@ -128,9 +128,9 @@ Switch PREPARE_ONLY to False to run the batch. Purdue RCAC is the default
 provider, qwen3.8:27b is the default model, and the Colab secret is
 GENAI_API_KEY. Use a fresh batch name for a new experiment.
 
-The asset ZIP bundles 676 exact local patch-file matches from BGP32.
+The asset ZIP bundles 684 Maniple patch IDs.
 Recipes are available for Scrapy 29, Black 10, Black 19, The Fuck 9, and
-Luigi 22, plus Scrapy 6, Tornado 14, and The Fuck 21. The default smoke batch exercises the URL,
+Luigi 22, plus Scrapy 6, Tornado 14, and The Fuck 21. The latest verified wave adds keras-25, luigi-28, matplotlib-17, pandas-112, pandas-145, pandas-30, pandas-35, pandas-86. The default smoke batch exercises the URL,
 Python formatter, multiple regression files, and pytest paths.
 Function-relative patches are applied only if every old hunk matches
 uniquely. New imports start with an uncertain correctness label.

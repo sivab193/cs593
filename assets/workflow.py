@@ -4,8 +4,11 @@ import csv
 import hashlib
 import importlib.util
 import json
+import os
 import random
+import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -56,7 +59,7 @@ def prepare_cases(case_ids, directory, cache):
                 inputs = (scratch / "smoke.inputs.json").resolve()
                 save(inputs, [smoke])
                 for side in ("candidate", "fixed"):
-                    rows = execute(folder, python, trees[side], inputs, scratch / f"smoke.{side}.json")
+                    rows = execute(folder, python, trees[side], inputs, scratch / f"smoke.{side}.json", spec.get("environment"))
                     if len(rows) != 1 or rows[0]["status"] != "returned":
                         raise ValueError(f"{side} did not return an outcome for the smoke input.")
             report[case_id] = {"status": "ready"}
@@ -226,10 +229,11 @@ def api_call(provider, model, message, key):
             raise RuntimeError(f"{provider} API HTTP {error.code}: {detail}") from None
 
 
-def command(args, cwd=None, timeout=180, check=True, merge_stderr=True):
+def command(args, cwd=None, timeout=180, check=True, merge_stderr=True, env=None):
     result = subprocess.run(
         [str(arg) for arg in args], cwd=cwd, text=True, timeout=timeout,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT if merge_stderr else subprocess.PIPE,
+        env={**os.environ, **env} if env else None,
     )
     if check and result.returncode:
         logs = result.stdout + (result.stderr or "")
@@ -253,7 +257,14 @@ def prepare(case_id, cache):
         return python, checkouts
     if any(path.exists() for path in checkouts.values()):
         raise RuntimeError(f"An earlier setup was interrupted. Choose a new cache folder (current: {cache}).")
-    command(["uv", "--no-config", "venv", "--managed-python", "--python", spec["python"], work / "venv"], timeout=300)
+    if spec.get("python_bootstrap"):
+        interpreter = Path(cache).resolve() / ("python-" + spec["python"]) / "bin" / "python"
+        if not interpreter.is_file():
+            command([sys.executable, folder / spec["python_bootstrap"], interpreter.parent.parent], timeout=600)
+        command(["uv", "--no-config", "venv", "--no-managed-python", "--python", interpreter,
+                 work / "venv"], timeout=300)
+    else:
+        command(["uv", "--no-config", "venv", "--managed-python", "--python", spec["python"], work / "venv"], timeout=300)
     command(["uv", "--no-config", "pip", "sync", "--python", python, folder / "requirements.lock"], timeout=300)
     for name, checkout in checkouts.items():
         revision = spec["fixed"] if name == "fixed" else spec["buggy"]
@@ -281,8 +292,65 @@ def prepare(case_id, cache):
     else:
         command(["git", "apply", "--check", folder / "candidate.patch"], cwd=checkouts["candidate"])
         command(["git", "apply", folder / "candidate.patch"], cwd=checkouts["candidate"])
+    build_trees(spec, python, checkouts)
     ready.touch()
     return python, checkouts
+
+
+BUILD_INPUTS = {".pyx", ".pxd", ".pxi", ".c", ".cc", ".cpp", ".h", ".hpp", ".f", ".f90"}
+BUILD_CONFIG = {"setup.py", "setup.cfg", "Makefile", "meson.build", "CMakeLists.txt", "pyproject.toml"}
+
+
+def build_trees(spec, python, checkouts):
+    """Run the recipe's native build commands for each checkout."""
+    commands = spec.get("build_commands", [])
+    if not commands:
+        return
+    timeout = spec.get("build_timeout", 900)
+
+    def run(cwd):
+        for args in commands:
+            command([python if arg == "{python}" else arg for arg in args], cwd=cwd, timeout=timeout,
+                    env=spec.get("environment"))
+
+    if spec.get("share_build_artifacts") and not any(
+        compiled_inputs_differ(checkouts["fixed"], checkouts[name]) for name in ("buggy", "candidate")
+    ):
+        # The candidate patch and the developer fix change Python sources only, so the
+        # developer-fixed build produces the same build outputs for every checkout.
+        run(checkouts["fixed"])
+        for name in ("buggy", "candidate"):
+            for artifact in build_artifacts(checkouts["fixed"]):
+                target = checkouts[name] / artifact.relative_to(checkouts["fixed"])
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(artifact, target)
+        return
+    for checkout in checkouts.values():
+        run(checkout)
+
+
+BUILD_SCRATCH = {"build", "dist", "tmp", "__pycache__", ".pytest_cache", ".eggs", ".tox", ".hypothesis"}
+
+
+def build_artifacts(tree):
+    """List files that an in-place build wrote into the source tree, outside scratch folders."""
+    names = command(["git", "ls-files", "--others", "-z"], cwd=tree).stdout.split("\0")
+    return sorted(
+        tree / name for name in filter(None, names)
+        if Path(name).parts[0] not in BUILD_SCRATCH and Path(name).suffix not in (".pyc", ".pyo")
+    )
+
+
+def compiled_inputs_differ(left, right):
+    """Compare tracked compiled sources and build configuration of two git checkouts."""
+    def digest(tree):
+        names = command(["git", "ls-files", "-z"], cwd=tree).stdout.split("\0")
+        return {
+            name: hashlib.sha256((tree / name).read_bytes()).hexdigest()
+            for name in filter(None, names)
+            if Path(name).suffix in BUILD_INPUTS or Path(name).name in BUILD_CONFIG
+        }
+    return digest(left) != digest(right)
 
 
 def baseline(spec, python, trees):
@@ -297,17 +365,26 @@ def baseline(spec, python, trees):
             if launcher.is_file():
                 args = [python, launcher, target]
         elif runner == "pytest":
-            args = [python, "-m", "pytest", "--assert=plain", "-v", target]
+            targets = [target] if isinstance(target, str) else target
+            args = [python, "-m", "pytest", "--assert=plain", "-v", *spec.get("test_runner_args", []), *targets]
         else:
             raise ValueError(f"Unsupported test runner: {runner}")
-        outcome = command(args, cwd=trees[name], check=False)
+        outcome = command(args, cwd=trees[name], check=False, env=spec.get("environment"),
+                          timeout=spec.get("test_timeout", 180))
         results[name] = {
             "target": target, "exit_code": outcome.returncode, "log": outcome.stdout,
             "seconds": time.perf_counter() - started,
         }
     buggy_log = results["buggy"]["log"]
     test_name = spec["bug_test"].rsplit("::", 1)[-1].rsplit(".", 1)[-1]
+    invalid_test_run = any(
+        marker in result["log"]
+        for result in results.values()
+        for marker in ("INTERNALERROR>", "ERROR at setup", "collected 0 items")
+    )
     passed = (
+        not invalid_test_run
+        and
         results["candidate"]["exit_code"] == results["fixed"]["exit_code"] == 0
         and results["buggy"]["exit_code"] != 0
         and (spec.get("buggy_failure_marker", "TypeError") in buggy_log)
@@ -353,10 +430,10 @@ def screen(raw, excluded, allow_outer_whitespace=False):
     return usable, skipped
 
 
-def execute(folder, python, tree, inputs_file, output_file):
+def execute(folder, python, tree, inputs_file, output_file, env=None):
     started = time.perf_counter()
     completed = command([python, folder / "adapter.py", "--inputs", inputs_file],
-                        cwd=tree, timeout=90, merge_stderr=False)
+                        cwd=tree, timeout=90, merge_stderr=False, env=env)
     parsed = json.loads(completed.stdout)
     if completed.stderr:
         parsed["stderr"] = completed.stderr
@@ -499,8 +576,8 @@ def evaluate(mode, case_id, out, cache, provider, model, key, seed):
             candidate = load(folder / f"scrapy29-candidate23-{condition}23-real.json")["rows"]
             reference = load(folder / f"scrapy29-fixed-{condition}23-real.json")["rows"]
         else:
-            candidate = execute(folder, python, trees["candidate"], inputs_path, prefix.with_suffix(".candidate.json"))
-            reference = execute(folder, python, trees["fixed"], inputs_path, prefix.with_suffix(".reference.json"))
+            candidate = execute(folder, python, trees["candidate"], inputs_path, prefix.with_suffix(".candidate.json"), spec.get("environment"))
+            reference = execute(folder, python, trees["fixed"], inputs_path, prefix.with_suffix(".reference.json"), spec.get("environment"))
         if [row["input"] for row in candidate] != values_for_test or [row["input"] for row in reference] != values_for_test:
             raise RuntimeError(f"{condition}: adapter output must preserve all input rows and their order.")
         for index, (left, right) in enumerate(zip(candidate, reference), 1):

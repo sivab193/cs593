@@ -117,6 +117,9 @@
     "BGP32/black-19/cfg-111111101/response_11",
     "BGP32/black-19/cfg-111111101/response_3"
   ],
+  "keras-25": [
+    "BGP32/keras-25/cfg-100010001/response_22"
+  ],
   "luigi-22": [
     "BGP32/luigi-22/cfg-100000001/response_16",
     "BGP32/luigi-22/cfg-100001001/response_12",
@@ -268,6 +271,27 @@
     "BGP32/luigi-22/cfg-110111101/response_17",
     "BGP32/luigi-22/cfg-110111101/response_18",
     "BGP32/luigi-22/cfg-110111101/response_30"
+  ],
+  "luigi-28": [
+    "BGP32/luigi-28/cfg-100000011/response_1"
+  ],
+  "matplotlib-17": [
+    "BGP32/matplotlib-17/cfg-100100001/response_19"
+  ],
+  "pandas-112": [
+    "BGP32/pandas-112/cfg-100000001/response_8"
+  ],
+  "pandas-145": [
+    "BGP32/pandas-145/cfg-101111101/response_17"
+  ],
+  "pandas-30": [
+    "BGP32/pandas-30/cfg-100011001/response_23"
+  ],
+  "pandas-35": [
+    "BGP32/pandas-35/cfg-100000011/response_11"
+  ],
+  "pandas-86": [
+    "BGP32/pandas-86/cfg-100010001/response_1"
   ],
   "scrapy-29": [
     "BGP32/scrapy-29/cfg-100000001/response_16",

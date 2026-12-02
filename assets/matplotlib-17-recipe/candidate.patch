@@ -1,0 +1,11 @@
+--- a/lib/matplotlib/transforms.py
++++ b/lib/matplotlib/transforms.py
+@@ -2783,6 +2783,8 @@
+         close to zero, it returns -*expander*, *expander*.
+     """
+ 
++    vmin, vmax = float(vmin), float(vmax)
++
+     if (not np.isfinite(vmin)) or (not np.isfinite(vmax)):
+         return -expander, expander
+ 

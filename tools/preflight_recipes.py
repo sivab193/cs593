@@ -83,7 +83,8 @@ def launch():
         code = Path(__file__).read_text().split('\nif __name__ == "__main__":', 1)[0]
         source.write_text(code + "\npreflight()\n")
         try:
-            run = colab("exec", "-f", source, check=False, timeout=max(1800, 1200 * len(args.patch_ids)))
+            timeout = max(1800, 1200 * len(args.patch_ids))
+            run = colab("exec", "--timeout", timeout, "-f", source, check=False, timeout=timeout + 60)
         finally:
             colab("download", f"{REMOTE_ROOT}/evidence.zip", args.out / "evidence.zip", check=False)
         evidence = args.out / "evidence.zip"

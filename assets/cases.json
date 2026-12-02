@@ -188,5 +188,274 @@
     "label": "uncertain",
     "label_evidence": "Archived candidate. Independent correctness review pending.",
     "policy": "git-stash-review-v1"
+  },
+  "pandas-145-recipe": {
+    "directory": "pandas-145-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "3bd222d2987a1530b24a43301819414e5d5f6879",
+    "fixed": "f08a1e62e31fc11e7e5bd7bec72b7e6d86473423",
+    "catalog_patch_id": "BGP32/pandas-145/cfg-101111101/response_17",
+    "patch_source": "Maniple BGP32/pandas/145/101111101/response_17.json",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/frame/test_arithmetic.py",
+    "test_module": "pandas/tests/frame/test_arithmetic.py::TestFrameArithmetic::test_td64_op_nat_casting",
+    "bug_test": "pandas/tests/frame/test_arithmetic.py::TestFrameArithmetic::test_td64_op_nat_casting",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Error",
+    "prompt_source_file": "pandas/core/ops/__init__.py",
+    "prompt_source_marker": "def dispatch_to_series(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"frame\": [[2, 3], [4, 7]], \"delta\": [null, \"2 days\"]}",
+    "policy": "pandas-145-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-O0 -g0 -Wno-array-bounds"
+    }
+  },
+  "luigi-28-recipe": {
+    "directory": "luigi-28-recipe",
+    "repository": "https://github.com/spotify/luigi.git",
+    "buggy": "e37cb0ea1d97e6340840128a68c8d59bd05c28c3",
+    "fixed": "e2be971226c34a193d7029c51206e488b6a037cd",
+    "catalog_patch_id": "BGP32/luigi-28/cfg-100000011/response_1",
+    "patch_source": "Maniple BGP32/luigi/28/100000011/response_1.json",
+    "python": "3.8.20",
+    "test_file": "test/contrib/hive_test.py",
+    "test_module": [
+      "test/contrib/hive_test.py::HiveCommandClientTest::test_table_exists",
+      "test/contrib/hive_test.py::HiveCommandClientTest::test_apacheclient_table_exists"
+    ],
+    "bug_test": "test/contrib/hive_test.py::HiveCommandClientTest::test_table_exists",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "luigi/contrib/hive.py",
+    "prompt_source_marker": "def table_exists(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"table\": \"Data\", \"reply\": \"OK\\ndata\"}",
+    "policy": "luigi-28-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending."
+  },
+  "pandas-112-recipe": {
+    "directory": "pandas-112-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "ebbe2a284208926326967a9a0bb5fa60639ed042",
+    "fixed": "8a354b7630f74739212725c38cbaa9b069191a88",
+    "catalog_patch_id": "BGP32/pandas-112/cfg-100000001/response_8",
+    "patch_source": "Maniple BGP32/pandas/112/100000001/response_8.json",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/frame/test_analytics.py",
+    "test_module": "pandas/tests/frame/test_analytics.py::TestDataFrameAnalytics::test_round_interval_category_columns",
+    "bug_test": "pandas/tests/frame/test_analytics.py::TestDataFrameAnalytics::test_round_interval_category_columns",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Error",
+    "prompt_source_file": "pandas/core/indexes/interval.py",
+    "prompt_source_marker": "def get_indexer(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"values\": [2.45, -1.26], \"digits\": 1}",
+    "policy": "pandas-112-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-O0 -g0 -Wno-array-bounds"
+    }
+  },
+  "pandas-35-recipe": {
+    "directory": "pandas-35-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "a7dd3ea371dc0e76e317ba6f0fa1f5daacd3eb8e",
+    "fixed": "f10ec595eccaf86a9f52fe9683e1181a51ba675b",
+    "catalog_patch_id": "BGP32/pandas-35/cfg-100000011/response_11",
+    "patch_source": "Maniple BGP32/pandas/35/100000011/response_11.json",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/indexes/multi/test_get_level_values.py",
+    "test_module": "pandas/tests/indexes/multi/test_get_level_values.py::test_get_level_values_when_periods",
+    "bug_test": "pandas/tests/indexes/multi/test_get_level_values.py::test_get_level_values_when_periods",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Error",
+    "prompt_source_file": "pandas/core/indexes/period.py",
+    "prompt_source_marker": "def _engine(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"periods\": [\"2020-01\", \"2020-03\", \"2020-02\"], \"freq\": \"M\"}",
+    "policy": "pandas-35-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-O0 -g0 -Wno-array-bounds"
+    }
+  },
+  "keras-25-recipe": {
+    "directory": "keras-25-recipe",
+    "repository": "https://github.com/keras-team/keras.git",
+    "buggy": "b470a595f7278acf5e7e47521edf25d3c4f479f1",
+    "fixed": "84e168b5fa55933e02e767ff7c86fcc0232aecc6",
+    "catalog_patch_id": "BGP32/keras-25/cfg-100010001/response_22",
+    "patch_source": "Maniple BGP32/keras/25/100010001/response_22.json",
+    "python": "3.7.3",
+    "test_file": "tests/keras/applications/imagenet_utils_test.py",
+    "test_module": "tests/keras/applications/imagenet_utils_test.py::test_preprocess_input",
+    "bug_test": "tests/keras/applications/imagenet_utils_test.py::test_preprocess_input",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Error",
+    "prompt_source_file": "keras/applications/imagenet_utils.py",
+    "prompt_source_marker": "def _preprocess_numpy_input(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"rgb\": [12, 100, 240], \"dtype\": \"int32\", \"mode\": \"tf\", \"format\": \"channels_first\"}",
+    "policy": "keras-25-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "environment": {
+      "KERAS_BACKEND": "tensorflow",
+      "CUDA_VISIBLE_DEVICES": "-1",
+      "TF_CPP_MIN_LOG_LEVEL": "3"
+    },
+    "python_bootstrap": "install_python.py"
+  },
+  "pandas-30-recipe": {
+    "directory": "pandas-30-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "60d6f289201faf507117e9c18e364726d0d2a7bd",
+    "fixed": "d857cd12b3ae11be788ba96015383a5b7464ecc9",
+    "catalog_patch_id": "BGP32/pandas-30/cfg-100011001/response_23",
+    "patch_source": "Maniple BGP32/pandas/30/100011001/response_23.json",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/io/json/test_pandas.py",
+    "test_module": "pandas/tests/io/json/test_pandas.py::TestPandasContainer::test_readjson_bool_series",
+    "bug_test": "pandas/tests/io/json/test_pandas.py::TestPandasContainer::test_readjson_bool_series",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Error",
+    "prompt_source_file": "pandas/io/json/_json.py",
+    "prompt_source_marker": "def _try_convert_to_date(",
+    "excluded_inputs": [],
+    "smoke_input": "[false, true]",
+    "policy": "pandas-30-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-O0 -g0 -Wno-array-bounds"
+    }
+  },
+  "matplotlib-17-recipe": {
+    "directory": "matplotlib-17-recipe",
+    "repository": "https://github.com/matplotlib/matplotlib.git",
+    "buggy": "58c66982d98851c56b045137ced803fd62c6c5e8",
+    "fixed": "05a5db0fec2eced55076736f0b9520641b279ad6",
+    "catalog_patch_id": "BGP32/matplotlib-17/cfg-100100001/response_19",
+    "patch_source": "Maniple BGP32/matplotlib/17/100100001/response_19.json",
+    "python": "3.8.20",
+    "test_file": "lib/matplotlib/tests/test_colorbar.py",
+    "test_module": "lib/matplotlib/tests/test_colorbar.py::test_colorbar_int",
+    "bug_test": "lib/matplotlib/tests/test_colorbar.py::test_colorbar_int",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "lib/matplotlib/transforms.py",
+    "prompt_source_marker": "def nonsingular(",
+    "excluded_inputs": [],
+    "smoke_input": "[-32760, 17000]",
+    "policy": "matplotlib-17-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "MPLBACKEND": "Agg"
+    },
+    "test_runner_args": [
+      "-W",
+      "ignore:invalid escape sequence"
+    ]
+  },
+  "pandas-86-recipe": {
+    "directory": "pandas-86-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "55cfabb630b2c205bd25fcaf999d85beaf7f7163",
+    "fixed": "f792d8c50ee456aa8aa2ae406d8e6b8843f45614",
+    "catalog_patch_id": "BGP32/pandas-86/cfg-100010001/response_1",
+    "patch_source": "Maniple BGP32/pandas/86/100010001/response_1.json",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/reshape/test_pivot.py",
+    "test_module": "pandas/tests/reshape/test_pivot.py::TestPivotTable::test_pivot_columns_none_raise_error",
+    "bug_test": "pandas/tests/reshape/test_pivot.py::TestPivotTable::test_pivot_columns_none_raise_error",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "Error",
+    "prompt_source_file": "pandas/core/reshape/pivot.py",
+    "prompt_source_marker": "def pivot(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"rows\": [[\"x\", \"g\", 3], [\"x\", \"h\", 7]], \"columns\": \"group\"}",
+    "policy": "pandas-86-review-v1",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-O0 -g0 -Wno-array-bounds"
+    }
   }
 }

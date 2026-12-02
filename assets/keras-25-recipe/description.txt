@@ -1,0 +1,1 @@
+Preprocess one RGB pixel in caffe, tf, or torch mode. Supply JSON fields rgb (three channel values 0 to 255), dtype (int32 or float32), mode, and format (channels_first or channels_last). Cases use strings encoding JSON.

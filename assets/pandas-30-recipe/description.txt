@@ -1,0 +1,1 @@
+Read a JSON array as a pandas Series. Supply a short array of booleans, integers, strings, or nulls. Observe values and dtype. Avoid [true,true,false]. Cases use strings encoding JSON.

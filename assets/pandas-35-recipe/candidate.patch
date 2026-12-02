@@ -1,0 +1,18 @@
+--- a/pandas/core/indexes/period.py
++++ b/pandas/core/indexes/period.py
+@@ -322,11 +322,10 @@
+     # ------------------------------------------------------------------------
+     # Indexing
+ 
+-    @cache_readonly
+-    def _engine(self):
+-        # To avoid a reference cycle, pass a weakref of self to _engine_type.
+-        period = weakref.ref(self)
+-        return self._engine_type(period, len(self))
++    def _copy_with_weakrefs(self):
++        weakref_self = weakref.ref(self)
++        new_levels = [weakref_self() for level in self.levels]
++        return self.__class__(levels=new_levels, codes=self.codes, name=self.name, dtype=self.dtype)
+ 
+     @doc(Index.__contains__)
+     def __contains__(self, key: Any) -> bool:

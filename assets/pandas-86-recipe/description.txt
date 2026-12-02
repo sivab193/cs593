@@ -1,0 +1,1 @@
+Pivot a small dataframe. Supply rows as triples (row key, column key, integer value) and columns as 'group' or null. Observe the reshaped values or the defined error for omitting columns. Cases use strings encoding JSON.

@@ -42,6 +42,9 @@ def resolve(patch_id, cases):
         return patch_id
     if patch_id in KNOWN:
         return KNOWN[patch_id]
+    for case_id, spec in cases.items():
+        if spec.get("catalog_patch_id") == patch_id:
+            return case_id
     parts = patch_id.split("/")
     if len(parts) != 4 or parts[0] != "BGP32" or parts[1] not in RECIPES:
         raise ValueError(f"No preparation recipe for {patch_id!r}. Supported BGP32 bugs: {', '.join(RECIPES)}.")
