@@ -1,0 +1,1 @@
+Input is a JSON object with `kind` (`"dataframe"` or `"series"`), `names` (2 or 3 MultiIndex level names, using a nested array like `["A", "a"]` for a tuple name), `level_type` (`"scalar"`, `"list"`, or `"tuple"`), and `level` (scalar or array of level names/positions). The adapter constructs a MultiIndex object and calls `.unstack(level)`.

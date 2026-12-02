@@ -274,5 +274,42 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "series-indexing-review-v1"
+  },
+  "pandas84-recipe": {
+    "directory": "pandas84-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "469b4b71fd2eaf9c04b40e270ceec2f1dd7961ce",
+    "fixed": "24d7c06130f9c2aeebedc26971b244ce076f7d0a",
+    "catalog_patch_id": "BGP32/pandas-84/cfg-100111111/response_29",
+    "patch_source": "Maniple BGP32/pandas/84/100111111/response_29.json",
+    "function_patch_target": "pandas/core/reshape/reshape.py",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/frame/test_reshape.py",
+    "test_module": "pandas/tests/frame/test_reshape.py::TestDataFrameReshape::test_unstack_tuplename_in_multiindex",
+    "bug_test": "pandas/tests/frame/test_reshape.py::TestDataFrameReshape::test_unstack_tuplename_in_multiindex",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "KeyError",
+    "prompt_source_file": "pandas/core/reshape/reshape.py",
+    "prompt_source_marker": "def _unstack_multiple(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"kind\": \"series\", \"names\": [[\"A\", \"a\"], \"B\", \"C\"], \"level_type\": \"list\", \"level\": [[\"A\", \"a\"], \"B\"]}",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "unstack-review-v1"
   }
 }

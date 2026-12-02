@@ -1,0 +1,14 @@
+--- Original
++++ Replacement
+@@ -6,7 +6,10 @@
+ 
+     index = data.index
+ 
+-    clocs = [index._get_level_number(i) for i in clocs]
++    if isinstance(clocs[0], tuple):
++        clocs = [index._get_level_number(i) for i in clocs]
++    else:
++        clocs = [index._get_level_number(clocs)]
+ 
+     rlocs = [i for i in range(index.nlevels) if i not in clocs]
+ 
