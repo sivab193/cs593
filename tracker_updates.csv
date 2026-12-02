@@ -1,0 +1,4 @@
+Bug ID,Selected?,Recipe status,Intake stage,Bundled patch IDs,Commit SHA,Preflight result,Setup notes
+thefuck-3,Yes,Ready,Ready,1,cacb5d38920132310cb8a85d16d8fb6799a49527,pass 2026-12-02,Official Colab CPU preflight passed all four required checks; report preflight/thefuck-3.md
+luigi-4,Yes,Ready,Ready,1,dae3ea528105d9fb31a31000edd7459f30183a8c,pass 2026-12-02,Official Colab CPU preflight passed all four required checks; report preflight/luigi-4.md
+fastapi-6,Yes,Ready,Ready,1,baaacd4807e5e220527aa81044ffdffcc542ad06,pass 2026-12-02,Official Colab CPU preflight passed all four required checks; report preflight/fastapi-6.md
