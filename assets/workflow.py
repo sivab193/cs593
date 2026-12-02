@@ -46,11 +46,11 @@ def prepare_cases(case_ids, directory, cache):
                 report[case_id] = {"status": "baseline_failed"}
                 continue
             spec, folder = case_assets(case_id)
-            smoke = {
+            smoke = spec.get("smoke_input", {
                 "scrapy-host-v1": "https://example.com/patchverifier",
                 "formatting-review-v1": "def sample():\n    # A comment\n    return 1\n",
                 "git-suggestion-review-v1": '["git push --quiet", "origin", "feature"]',
-            }.get(spec["policy"])
+            }.get(spec["policy"]))
             if smoke is not None:
                 scratch = directory / case_id
                 inputs = (scratch / "smoke.inputs.json").resolve()
@@ -303,6 +303,11 @@ def baseline(spec, python, trees):
         }
     buggy_log = results["buggy"]["log"]
     test_name = spec["bug_test"].rsplit("::", 1)[-1].rsplit(".", 1)[-1]
+    invalid_test_run = any(
+        marker in results[name]["log"]
+        for name in results
+        for marker in ("INTERNALERROR>", "ERROR at setup", "collected 0 items")
+    )
     passed = (
         results["candidate"]["exit_code"] == results["fixed"]["exit_code"] == 0
         and results["buggy"]["exit_code"] != 0
@@ -311,6 +316,7 @@ def baseline(spec, python, trees):
         and "Failed to import test module" not in buggy_log
         and "Ran 0 tests" not in results["candidate"]["log"]
         and "Ran 0 tests" not in results["fixed"]["log"]
+        and not invalid_test_run
     )
     return {"passed": passed, "records": results}
 

@@ -1,0 +1,3 @@
+Input is a Fish `--version` output string such as `fish, version 3.5.9\n`.
+The adapter replaces process creation with a deterministic mock and returns the
+shell's normalized info string plus the command it attempted to execute.

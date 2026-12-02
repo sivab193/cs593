@@ -104,5 +104,27 @@
     "label": "uncertain",
     "label_evidence": "Archived candidate. Independent correctness review pending.",
     "policy": "git-suggestion-review-v1"
+  },
+  "thefuck3-recipe": {
+    "directory": "thefuck3-recipe",
+    "repository": "https://github.com/nvbn/thefuck.git",
+    "buggy": "ac343fb1bd7dadbb9e1a9fd7e3071f5778e338a4",
+    "fixed": "ce5feaebf7fd5c1190b5e14fbc1e962cc8db5f39",
+    "catalog_patch_id": "BGP32/thefuck-3/cfg-100010101/response_1",
+    "patch_source": "Maniple BGP32/thefuck/3/100010101/response_1.json",
+    "function_patch_target": "thefuck/shells/fish.py",
+    "python": "3.8.20",
+    "test_file": "tests/shells/test_fish.py",
+    "test_module": "tests/shells/test_fish.py::TestFish::test_info",
+    "bug_test": "tests/shells/test_fish.py::TestFish::test_info",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "thefuck/shells/fish.py",
+    "prompt_source_marker": "def info(self):",
+    "excluded_inputs": ["fish, version 3.5.9\n"],
+    "smoke_input": "fish, version 4.0.1\n",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "shell-info-review-v1"
   }
 }
