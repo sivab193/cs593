@@ -461,5 +461,61 @@
     ],
     "smoke_input": "{\"freq\": \"12H\", \"closed\": null, \"label\": null, \"agg\": \"sum\"}",
     "policy": "resample-review-v1"
+  },
+  "pandas48-recipe": {
+    "directory": "pandas48-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "python": "3.8.20",
+    "test_runner": "pytest",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "buggy": "9bc3ee0e42218c1ea154835587edf52d0debce48",
+    "fixed": "9e7cb7c102655d0ba92d2561c178da9254d5cef5",
+    "catalog_patch_id": "BGP32/pandas-48/cfg-110010011/response_14",
+    "patch_source": "Maniple BGP32/pandas/48/110010011/response_14.json",
+    "function_patch_target": "pandas/core/groupby/generic.py",
+    "test_file": "pandas/tests/groupby/test_function.py",
+    "test_module": "pandas/tests/groupby/test_function.py::test_apply_to_nullable_integer_returns_float",
+    "bug_test": "pandas/tests/groupby/test_function.py::test_apply_to_nullable_integer_returns_float",
+    "buggy_failure_marker": "TypeError",
+    "prompt_source_file": "pandas/core/groupby/generic.py",
+    "prompt_source_marker": "def _cython_agg_blocks(",
+    "excluded_inputs": [
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"mean\", \"form\": \"direct\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"mean\", \"form\": \"agg\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"mean\", \"form\": \"list\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"median\", \"form\": \"direct\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"median\", \"form\": \"agg\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"median\", \"form\": \"list\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"var\", \"form\": \"direct\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"var\", \"form\": \"agg\"}",
+      "{\"groups\": [1, 1, 1, 2, 2, 2, 3, 3, 3], \"values\": [1, null, 2, 1, null, 2, 1, null, 2], \"dtype\": \"Int64\", \"function\": \"var\", \"form\": \"list\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"mean\", \"form\": \"direct\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"mean\", \"form\": \"agg\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"mean\", \"form\": \"list\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"median\", \"form\": \"direct\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"median\", \"form\": \"agg\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"median\", \"form\": \"list\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"var\", \"form\": \"direct\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"var\", \"form\": \"agg\"}",
+      "{\"groups\": [1, 1, 2, 2, 3, 3], \"values\": [1, 2, 1, 2, 1, 2], \"dtype\": \"Int64\", \"function\": \"var\", \"form\": \"list\"}"
+    ],
+    "smoke_input": "{\"groups\": [1, 1, 2, 2], \"values\": [1, null, 3, 5], \"dtype\": \"Int64\", \"function\": \"sum\", \"form\": \"direct\"}",
+    "policy": "groupby-review-v1"
   }
 }

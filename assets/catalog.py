@@ -22,6 +22,7 @@ RECIPES = {
     "pandas-101": ("pandas-101-recipe", "pandas/core/dtypes/cast.py"),
     "pandas-122": ("pandas-122-recipe", "pandas/core/internals/managers.py"),
     "pandas-34": ("pandas34-recipe", "pandas/core/resample.py"),
+    "pandas-48": ("pandas48-recipe", "pandas/core/groupby/generic.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -40,6 +41,7 @@ KNOWN = {
     "BGP32/pandas-101/cfg-100010001/response_16": "pandas-101-recipe",
     "BGP32/pandas-122/cfg-101111001/response_28": "pandas-122-recipe",
     "BGP32/pandas-34/cfg-111110101/response_10": "pandas34-recipe",
+    "BGP32/pandas-48/cfg-110010011/response_14": "pandas48-recipe",
 }
 
 
