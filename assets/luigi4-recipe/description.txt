@@ -1,0 +1,3 @@
+Input is a JSON object whose `columns` value is null or a list of Redshift
+column-name/type pairs. The adapter calls the historical `S3CopyToTable.copy`
+method with a mocked cursor and returns the generated COPY statement.

@@ -126,5 +126,27 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "shell-info-review-v1"
+  },
+  "luigi4-recipe": {
+    "directory": "luigi4-recipe",
+    "repository": "https://github.com/spotify/luigi.git",
+    "buggy": "ffa51b50103a3adaf3c4d0569fdb037a7ba01e8e",
+    "fixed": "8501e5dbb8d3040453a89bb0d3562526086d51e5",
+    "catalog_patch_id": "BGP32/luigi-4/cfg-110000011/response_15",
+    "patch_source": "Maniple BGP32/luigi/4/110000011/response_15.json",
+    "function_patch_target": "luigi/contrib/redshift.py",
+    "python": "3.8.20",
+    "test_file": "test/contrib/redshift_test.py",
+    "test_module": "test/contrib/redshift_test.py::TestS3CopyToTable::test_s3_copy_with_nonetype_columns",
+    "bug_test": "test/contrib/redshift_test.py::TestS3CopyToTable::test_s3_copy_with_nonetype_columns",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "TypeError",
+    "prompt_source_file": "luigi/contrib/redshift.py",
+    "prompt_source_marker": "def copy(self, cursor, f):",
+    "excluded_inputs": ["{\"columns\": null}"],
+    "smoke_input": "{\"columns\": []}",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "redshift-copy-review-v1"
   }
 }
