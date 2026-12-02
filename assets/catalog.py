@@ -71,15 +71,19 @@ def resolve(patch_id, cases):
     for case_id, spec in cases.items():
         if spec.get("catalog_patch_id") == patch_id:
             return case_id
-    parts = patch_id.split("/")
-    if len(parts) != 4 or parts[0] != "BGP32" or parts[1] not in RECIPES:
-        raise ValueError(f"No preparation recipe for {patch_id!r}. Supported BGP32 bugs: {', '.join(RECIPES)}.")
     index = json.loads((ROOT / "catalog_subset.json").read_text())
+    entry = index.get(patch_id)
+    if entry and entry.get("base_case_id"):
+        base_id, target = entry["base_case_id"], None
+    else:
+        parts = patch_id.split("/")
+        if len(parts) != 4 or parts[0] != "BGP32" or parts[1] not in RECIPES:
+            raise ValueError(f"No preparation recipe for {patch_id!r}. Supported BGP32 bugs: {', '.join(RECIPES)}.")
+        base_id, target = RECIPES[parts[1]]
     if patch_id not in index:
         raise ValueError(f"No extracted .patch file was bundled for {patch_id!r}.")
-    base_id, target = RECIPES[parts[1]]
     base = cases[base_id]
-    short = f"{parts[1]}-{hashlib.sha256(patch_id.encode()).hexdigest()[:16]}"
+    short = f"{patch_id.split('/')[1]}-{hashlib.sha256(patch_id.encode()).hexdigest()[:16]}"
     directory = ROOT / "resolved" / short
     directory.mkdir(parents=True, exist_ok=True)
     recipe = ROOT / base["directory"]
@@ -87,13 +91,14 @@ def resolve(patch_id, cases):
                  "existing-tests.py.txt", "requirements.lock", "unittest_launcher.py"):
         if (recipe / name).is_file():
             shutil.copyfile(recipe / name, directory / name)
-    entry = index[patch_id]
     (directory / "candidate.patch").write_text(entry["text"])
     cases[short] = {
         **base, "directory": str(directory.relative_to(ROOT)), "catalog_patch_id": patch_id,
         "patch_source": "Maniple " + entry["path"], "function_patch_target": target,
         "label": "uncertain", "label_evidence": "Independent review is pending.",
     }
+    if entry.get("base_case_id"):
+        cases[short]["reuse_base_case"] = base_id
     return short
 
 

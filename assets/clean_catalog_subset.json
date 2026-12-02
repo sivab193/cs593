@@ -121,10 +121,18 @@
     "BGP32/fastapi-6/cfg-100101001/response_14"
   ],
   "keras-25": [
-    "BGP32/keras-25/cfg-100010001/response_22"
+    "BGP32/keras-25/cfg-100010001/response_22",
+    "BGP32/keras-25/cfg-100100001/response_7",
+    "BGP32-permutation-gpt3.5/keras-25/cfg-100111101/3214/response_12",
+    "BGP32/keras-25/cfg-100010001/response_6",
+    "BGP32-permutation-gpt3.5/keras-25/cfg-100111101/4231/response_6"
   ],
   "keras-3": [
-    "BGP32/keras-3/cfg-100000011/response_15"
+    "BGP32/keras-3/cfg-100000011/response_15",
+    "BGP32/keras-3/cfg-100000011/response_22",
+    "BGP32/keras-3/cfg-100000111/response_25",
+    "BGP32-permutation-gpt3.5/keras-3/cfg-100110111/4512/response_9",
+    "BGP32/keras-3/cfg-100000111/response_20"
   ],
   "luigi-22": [
     "BGP32/luigi-22/cfg-100000001/response_16",
@@ -279,46 +287,100 @@
     "BGP32/luigi-22/cfg-110111101/response_30"
   ],
   "luigi-28": [
-    "BGP32/luigi-28/cfg-100000011/response_1"
+    "BGP32/luigi-28/cfg-100000011/response_1",
+    "BGP32-permutation-gpt3.5/luigi-28/cfg-111111111/25341/response_1",
+    "BGP32-permutation-gpt3.5/luigi-28/cfg-111111111/52314/response_6",
+    "BGP32/luigi-28/cfg-111111011/response_19",
+    "BGP32/luigi-28/cfg-111101111/response_5"
   ],
   "matplotlib-17": [
-    "BGP32/matplotlib-17/cfg-100100001/response_19"
+    "BGP32/matplotlib-17/cfg-100100001/response_19",
+    "BGP32-permutation-gpt3.5/matplotlib-17/cfg-100111101/4312/response_12",
+    "BGP32/matplotlib-17/cfg-100100001/response_23",
+    "BGP32/matplotlib-17/cfg-100100101/response_19",
+    "BGP32/matplotlib-17/cfg-100011101/response_1"
   ],
   "pandas-101": [
-    "BGP32/pandas-101/cfg-100010001/response_16"
+    "BGP32/pandas-101/cfg-100010001/response_16",
+    "BGP32/pandas-101/cfg-100110001/response_6",
+    "BGP32/pandas-101/cfg-100110001/response_28",
+    "BGP32/pandas-101/cfg-100010001/response_1",
+    "BGP32-permutation-gpt3.5/pandas-101/cfg-101111011/3251/response_2"
   ],
   "pandas-112": [
-    "BGP32/pandas-112/cfg-100000001/response_8"
+    "BGP32/pandas-112/cfg-100000001/response_8",
+    "BGP32/pandas-112/cfg-110000101/response_26",
+    "BGP32/pandas-112/cfg-110000111/response_17",
+    "BGP32/pandas-112/cfg-110000111/response_30",
+    "BGP32/pandas-112/cfg-111110011/response_14"
   ],
   "pandas-122": [
-    "BGP32/pandas-122/cfg-101111001/response_28"
+    "BGP32/pandas-122/cfg-101111001/response_28",
+    "BGP32-permutation-gpt3.5/pandas-122/cfg-111111111/52341/response_9",
+    "BGP32/pandas-122/cfg-100000011/response_9",
+    "BGP32-permutation-gpt3.5/pandas-122/cfg-111111111/42135/response_15",
+    "BGP32-permutation-gpt3.5/pandas-122/cfg-111111111/54231/response_12"
   ],
   "pandas-145": [
-    "BGP32/pandas-145/cfg-101111101/response_17"
+    "BGP32/pandas-145/cfg-101111101/response_17",
+    "BGP32/pandas-145/cfg-100010001/response_22",
+    "BGP32-permutation-gpt3.5/pandas-145/cfg-101111101/2431/response_2",
+    "BGP32/pandas-145/cfg-100100101/response_16",
+    "BGP32/pandas-145/cfg-101010101/response_11"
   ],
   "pandas-21": [
-    "BGP32/pandas-21/cfg-101110111/response_16"
+    "BGP32/pandas-21/cfg-101110111/response_16",
+    "BGP32/pandas-21/cfg-110101011/response_24",
+    "BGP32-permutation-gpt3.5/pandas-21/cfg-111111111/51342/response_10",
+    "BGP32/pandas-21/cfg-111010001/response_20",
+    "BGP32-permutation-gpt3.5/pandas-21/cfg-111111111/41352/response_7"
   ],
   "pandas-30": [
-    "BGP32/pandas-30/cfg-100011001/response_23"
+    "BGP32/pandas-30/cfg-100011001/response_23",
+    "BGP32/pandas-30/cfg-100110001/response_17",
+    "BGP32-permutation-gpt3.5/pandas-30/cfg-110111111/42513/response_9",
+    "BGP32-permutation-gpt3.5/pandas-30/cfg-110111111/14253/response_1",
+    "BGP32/pandas-30/cfg-110110001/response_20"
   ],
   "pandas-34": [
-    "BGP32/pandas-34/cfg-111110101/response_10"
+    "BGP32/pandas-34/cfg-111110101/response_10",
+    "BGP32/pandas-34/cfg-100110001/response_22",
+    "BGP32-permutation-gpt3.5/pandas-34/cfg-111110111/1452/response_5"
   ],
   "pandas-35": [
-    "BGP32/pandas-35/cfg-100000011/response_11"
+    "BGP32/pandas-35/cfg-100000011/response_11",
+    "BGP32/pandas-35/cfg-100000011/response_2",
+    "BGP32-permutation-gpt3.5/pandas-35/cfg-110111111/43512/response_7",
+    "BGP32/pandas-35/cfg-110101111/response_22",
+    "BGP32-permutation-gpt3.5/pandas-35/cfg-110111111/54231/response_2"
   ],
   "pandas-48": [
-    "BGP32/pandas-48/cfg-110010011/response_14"
+    "BGP32/pandas-48/cfg-110010011/response_14",
+    "BGP32/pandas-48/cfg-101100001/response_16",
+    "BGP32/pandas-48/cfg-110100011/response_14",
+    "BGP32/pandas-48/cfg-110100011/response_29",
+    "BGP32/pandas-48/cfg-111000101/response_16"
   ],
   "pandas-84": [
-    "BGP32/pandas-84/cfg-100111111/response_29"
+    "BGP32/pandas-84/cfg-100111111/response_29",
+    "BGP32-permutation-gpt3.5/pandas-84/cfg-101111111/24351/response_3",
+    "BGP32-permutation-gpt3.5/pandas-84/cfg-101111111/15243/response_8",
+    "BGP32-permutation-gpt3.5/pandas-84/cfg-101111111/51423/response_10",
+    "BGP32-permutation-gpt3.5/pandas-84/cfg-101111111/13254/response_7"
   ],
   "pandas-86": [
-    "BGP32/pandas-86/cfg-100010001/response_1"
+    "BGP32/pandas-86/cfg-100010001/response_1",
+    "BGP32-permutation-gpt3.5/pandas-86/cfg-100110011/251/response_1",
+    "BGP32/pandas-86/cfg-100110001/response_1",
+    "BGP32/pandas-86/cfg-100010001/response_27",
+    "BGP32-permutation-gpt3.5/pandas-86/cfg-100110011/152/response_5"
   ],
   "pandas-88": [
-    "BGP32/pandas-88/cfg-101000111/response_6"
+    "BGP32/pandas-88/cfg-101000111/response_6",
+    "BGP32-permutation-gpt3.5/pandas-88/cfg-101110111/1452/response_15",
+    "BGP32-permutation-gpt3.5/pandas-88/cfg-101110111/5142/response_13",
+    "BGP32-permutation-gpt3.5/pandas-88/cfg-101110111/2154/response_1",
+    "BGP32/pandas-88/cfg-101000111/response_26"
   ],
   "scrapy-29": [
     "BGP32/scrapy-29/cfg-100000001/response_16",
@@ -473,13 +535,22 @@
     "BGP32/scrapy-29/cfg-100110101/response_9"
   ],
   "scrapy-6": [
-    "BGP32/scrapy-6/cfg-110010101/response_25"
+    "BGP32/scrapy-6/cfg-110010101/response_25",
+    "BGP32/scrapy-6/cfg-100011101/response_23"
   ],
   "thefuck-21": [
-    "BGP32/thefuck-21/cfg-100000001/response_1"
+    "BGP32/thefuck-21/cfg-100000001/response_1",
+    "BGP32-permutation-gpt3.5/thefuck-21/cfg-100111111/12534/response_4",
+    "BGP32/thefuck-21/cfg-100100001/response_13",
+    "BGP32/thefuck-21/cfg-100110001/response_22",
+    "BGP32-permutation-gpt3.5/thefuck-21/cfg-100111111/35421/response_10"
   ],
   "thefuck-3": [
-    "BGP32/thefuck-3/cfg-100010101/response_1"
+    "BGP32/thefuck-3/cfg-100010101/response_1",
+    "BGP32-permutation-gpt3.5/thefuck-3/cfg-110111111/53421/response_13",
+    "BGP32-permutation-gpt3.5/thefuck-3/cfg-110111111/12435/response_10",
+    "BGP32-permutation-gpt3.5/thefuck-3/cfg-110111111/45132/response_1",
+    "BGP32/thefuck-3/cfg-100110001/response_18"
   ],
   "thefuck-9": [
     "BGP32/thefuck-9/cfg-100000001/response_10",
@@ -685,6 +756,10 @@
     "BGP32/thefuck-9/cfg-100111111/response_8"
   ],
   "tornado-14": [
-    "BGP32/tornado-14/cfg-100000001/response_1"
+    "BGP32/tornado-14/cfg-100000001/response_1",
+    "BGP32-permutation-gpt3.5/tornado-14/cfg-111110111/4251/response_9",
+    "BGP32/tornado-14/cfg-100000011/response_30",
+    "BGP32/tornado-14/cfg-101110001/response_19",
+    "BGP32/tornado-14/cfg-110000111/response_20"
   ]
 }

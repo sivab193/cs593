@@ -244,6 +244,8 @@ def command(args, cwd=None, timeout=180, check=True, merge_stderr=True, env=None
 
 def prepare(case_id, cache):
     spec, folder = case_assets(case_id)
+    if spec.get("reuse_base_case"):
+        return prepare_variant(case_id, spec, folder, cache)
     fingerprint = hashlib.sha256(
         json.dumps(spec, sort_keys=True).encode()
         + (folder / "candidate.patch").read_bytes()
@@ -296,6 +298,30 @@ def prepare(case_id, cache):
     build_trees(spec, python, checkouts)
     ready.touch()
     return python, checkouts
+
+
+def prepare_variant(case_id, spec, folder, cache):
+    """Apply a Python-only variant to an isolated copy of the pinned buggy checkout."""
+    base_id = spec["reuse_base_case"]
+    base, _ = case_assets(base_id)
+    python, trees = prepare(base_id, cache)
+    patch = folder / "candidate.patch"
+    digest = hashlib.sha256(patch.read_bytes()).hexdigest()[:12]
+    candidate = python.parent.parent.parent / f"{case_id}-{digest}"
+    marker = candidate.with_suffix(".ready")
+    if not marker.is_file():
+        if candidate.exists():
+            raise RuntimeError(f"Earlier variant setup was interrupted. Choose a fresh cache: {candidate}")
+        shutil.copytree(trees["buggy"], candidate, symlinks=True,
+                        ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", ".hypothesis", "build"))
+        target = base.get("function_patch_target") or base["prompt_source_file"]
+        stats = command(["git", "apply", "--numstat", patch], cwd=candidate).stdout.splitlines()
+        if not target.endswith(".py") or [line.split("\t")[-1] for line in stats] != [target]:
+            raise ValueError("Variant must change only the recipe's Python patch target.")
+        command(["git", "apply", "--check", patch], cwd=candidate)
+        command(["git", "apply", patch], cwd=candidate)
+        marker.touch()
+    return python, {**trees, "candidate": candidate}
 
 
 BUILD_INPUTS = {".pyx", ".pxd", ".pxi", ".c", ".cc", ".cpp", ".h", ".hpp", ".f", ".f90"}

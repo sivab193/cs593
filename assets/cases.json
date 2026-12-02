@@ -544,7 +544,8 @@
     "smoke_input": "swap",
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
-    "policy": "model-clone-review-v1"
+    "policy": "model-clone-review-v1",
+    "python_bootstrap": "../keras-25-recipe/install_python.py"
   },
   "luigi22-recipe": {
     "directory": "luigi22-recipe",

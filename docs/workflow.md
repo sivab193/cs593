@@ -147,7 +147,7 @@ Switch PREPARE_ONLY to False to run the batch. Purdue RCAC is the default
 provider, qwen3.8:27b is the default model, and the Colab secret is
 GENAI_API_KEY. Use a fresh batch name for a new experiment.
 
-The asset ZIP supports 697 Maniple patch IDs across 29 bugs.
+The asset ZIP supports 772 Maniple patch IDs across 29 bugs.
 The default smoke batch exercises the URL, Python formatter, multiple
 regression files, and pytest paths. Use CLEAN_BUG_ID for the bundled
 clean-catalog candidates for a specific bug.
