@@ -148,5 +148,27 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "redshift-copy-review-v1"
+  },
+  "fastapi6-recipe": {
+    "directory": "fastapi6-recipe",
+    "repository": "https://github.com/fastapi/fastapi.git",
+    "buggy": "5db99a27cf640864b4793807811848698c5ff4a2",
+    "fixed": "874d24181e779ebc6e1c52afb7d6598f863fd6a8",
+    "catalog_patch_id": "BGP32/fastapi-6/cfg-100101001/response_14",
+    "patch_source": "Maniple BGP32/fastapi/6/100101001/response_14.json",
+    "function_patch_target": "fastapi/dependencies/utils.py",
+    "python": "3.8.20",
+    "test_file": "tests/test_forms_from_non_typing_sequences.py",
+    "test_module": "tests/test_forms_from_non_typing_sequences.py",
+    "bug_test": "tests/test_forms_from_non_typing_sequences.py",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "fastapi/dependencies/utils.py",
+    "prompt_source_marker": "async def request_body_to_args(",
+    "excluded_inputs": ["{\"kind\": \"list\", \"items\": [\"first\", \"second\", \"third\"]}"],
+    "smoke_input": "{\"kind\": \"tuple\", \"items\": [\"alpha\", \"beta\"]}",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "form-collection-review-v1"
   }
 }

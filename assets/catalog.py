@@ -13,6 +13,7 @@ RECIPES = {
     "thefuck-9": ("thefuck9-recipe", "thefuck/rules/git_push.py"),
     "thefuck-3": ("thefuck3-recipe", "thefuck/shells/fish.py"),
     "luigi-4": ("luigi4-recipe", "luigi/contrib/redshift.py"),
+    "fastapi-6": ("fastapi6-recipe", "fastapi/dependencies/utils.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -22,6 +23,7 @@ KNOWN = {
     "BGP32/black-10/cfg-110110111/response_2": "black10-response2",
     "BGP32/thefuck-3/cfg-100010101/response_1": "thefuck3-recipe",
     "BGP32/luigi-4/cfg-110000011/response_15": "luigi4-recipe",
+    "BGP32/fastapi-6/cfg-100101001/response_14": "fastapi6-recipe",
 }
 
 

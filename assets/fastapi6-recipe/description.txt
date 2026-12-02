@@ -1,0 +1,3 @@
+Input is a JSON object containing `kind` (`list`, `set`, or `tuple`) and a
+nonempty string array `items`. The adapter submits repeated form fields to a
+historical FastAPI endpoint and returns the HTTP status and decoded JSON body.
