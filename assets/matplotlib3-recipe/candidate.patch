@@ -1,0 +1,9 @@
+--- Original
++++ Replacement
+@@ -8,5 +8,5 @@
+     self._snap_threshold = None
+     self._joinstyle = 'round'
+     self._capstyle = 'butt'
+-    self._filled = True
++    self._filled = self._fillstyle != 'none'
+     self._marker_function()

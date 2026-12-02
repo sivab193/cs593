@@ -1,0 +1,2 @@
+Input contains a Matplotlib marker and fillstyle. The adapter returns the
+resulting fillstyle and whether the historical `MarkerStyle` considers it filled.

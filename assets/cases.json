@@ -194,5 +194,46 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "spark-arguments-review-v1"
+  },
+  "matplotlib3-recipe": {
+    "directory": "matplotlib3-recipe",
+    "repository": "https://github.com/matplotlib/matplotlib.git",
+    "buggy": "5e046f72ae82788788c7e9b9354b87b131891cd8",
+    "fixed": "2a3707d9c3472b1a010492322b6946388d4989ae",
+    "catalog_patch_id": "BGP32/matplotlib-3/cfg-110111111/response_2",
+    "patch_source": "Maniple BGP32/matplotlib-3/cfg-110111111/response_2.json",
+    "function_patch_target": "lib/matplotlib/markers.py",
+    "python": "3.8.20",
+    "test_file": "lib/matplotlib/tests/test_marker.py",
+    "test_module": "lib/matplotlib/tests/test_marker.py::test_marker_fillstyle",
+    "bug_test": "lib/matplotlib/tests/test_marker.py::test_marker_fillstyle",
+    "test_runner": "pytest",
+    "test_runner_args": [
+      "-W",
+      "ignore:invalid escape sequence"
+    ],
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "lib/matplotlib/markers.py",
+    "prompt_source_marker": "def _set_marker(",
+    "excluded_inputs": [
+      "{\"marker\": \"o\", \"fillstyle\": \"none\"}"
+    ],
+    "smoke_input": "{\"marker\": \"s\", \"fillstyle\": \"none\"}",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace"
+      ]
+    ],
+    "build_timeout": 1800,
+    "share_build_artifacts": true,
+    "environment": {
+      "MPLBACKEND": "Agg"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "marker-fill-review-v1"
   }
 }
