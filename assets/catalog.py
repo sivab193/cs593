@@ -14,6 +14,7 @@ RECIPES = {
     "thefuck-3": ("thefuck3-recipe", "thefuck/shells/fish.py"),
     "luigi-4": ("luigi4-recipe", "luigi/contrib/redshift.py"),
     "fastapi-6": ("fastapi6-recipe", "fastapi/dependencies/utils.py"),
+    "luigi-24": ("luigi24-recipe", "luigi/contrib/spark.py"),
 }
 KNOWN = {
     "black-19/developer-fix": "black19-recipe",
@@ -24,6 +25,7 @@ KNOWN = {
     "BGP32/thefuck-3/cfg-100010101/response_1": "thefuck3-recipe",
     "BGP32/luigi-4/cfg-110000011/response_15": "luigi4-recipe",
     "BGP32/fastapi-6/cfg-100101001/response_14": "fastapi6-recipe",
+    "BGP32/luigi-24/cfg-110111001/response_15": "luigi24-recipe",
 }
 
 

@@ -170,5 +170,29 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "form-collection-review-v1"
+  },
+  "luigi24-recipe": {
+    "directory": "luigi24-recipe",
+    "repository": "https://github.com/spotify/luigi.git",
+    "buggy": "572fce617a3b8133983cdee2b2cc336a65af5abe",
+    "fixed": "8a4f73296f237fcf8182c342e62c2cb201c717df",
+    "catalog_patch_id": "BGP32/luigi-24/cfg-110111001/response_15",
+    "patch_source": "Maniple BGP32/luigi-24/cfg-110111001/response_15.json",
+    "function_patch_target": "luigi/contrib/spark.py",
+    "python": "3.8.20",
+    "test_file": "test/contrib/spark_test.py",
+    "test_module": "test/contrib/spark_test.py::SparkSubmitTaskTest::test_run",
+    "bug_test": "test/contrib/spark_test.py::SparkSubmitTaskTest::test_run",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "luigi/contrib/spark.py",
+    "prompt_source_marker": "def _dict_arg(",
+    "excluded_inputs": [
+      "{\"spark.executor.memory\": \"4g\"}"
+    ],
+    "smoke_input": "{\"spark.executor.cores\": 2}",
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "spark-arguments-review-v1"
   }
 }
