@@ -1,0 +1,11 @@
+--- Original
++++ Replacement
+@@ -1,4 +1,5 @@
+-@git_support
+ def match(command):
+-    return (command.script.split()[1] == 'stash'
+-            and 'usage:' in command.stderr)
++    splitted_command = command.script.split()
++    return (len(splitted_command) > 1
++            and splitted_command[1] == 'stash'
++            and 'usage:' in command.stderr)

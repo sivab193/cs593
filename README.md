@@ -12,13 +12,13 @@ PatchVerifier studies whether showing a candidate patch to an LLM helps it gener
 
 To sweep a bug's bundled clean candidates, set `CLEAN_BUG_ID` in Section 7
 and advance `CLEAN_START` by `CLEAN_LIMIT` after each batch. Use a unique
-batch name for every slice. This option selects 617 clean IDs across the seven
+batch name for every slice. This option selects 618 clean IDs across the eight
 bugs with recipes. The tracker also lists catalog entries that still need
 patch files. Each selected patch still goes through preflight.
 
 ## What’s available
 
-- [Runner and case assets](assets/) include recipes for seven bugs. The bundled index contains **675 Maniple patch IDs**. Preflight and independent correctness evidence determine eligibility for evaluation.
+- [Runner and case assets](assets/) include recipes for eight bugs. The bundled index contains **676 Maniple patch IDs**. Preflight and independent correctness evidence determine eligibility for evaluation.
 - [Workflow documentation](docs/workflow.md) describes the notebook, result format, and how to add case recipes.
 - [Reviewed four-case pilot summary](results/four-case-types-1-results.csv) contains 12 condition rows. The [results notes](results/README.md) explain which summaries are comparable.
 - [Catalog notes](catalog/README.md) describe the dataset sources and the pending cleaned catalog.

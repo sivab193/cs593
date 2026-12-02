@@ -168,5 +168,25 @@
     "label": "uncertain",
     "label_evidence": "Exact archived candidate. Independent correctness review pending.",
     "policy": "tornado-14-review-v1"
+  },
+  "thefuck21-recipe": {
+    "directory": "thefuck21-recipe",
+    "repository": "https://github.com/nvbn/thefuck.git",
+    "buggy": "71dc2666ccf62e653291d9a7a08e2c6c3320425b",
+    "fixed": "213791d3c2af379ffa37a140735998736b41912e",
+    "catalog_patch_id": "BGP32/thefuck-21/cfg-100000001/response_1",
+    "patch_source": "Maniple BGP32/thefuck/21/100000001/response_1.patch",
+    "function_patch_target": "thefuck/rules/git_fix_stash.py",
+    "python": "3.8.20",
+    "test_file": "tests/rules/test_git_fix_stash.py",
+    "test_module": "tests/rules/test_git_fix_stash.py",
+    "bug_test": "tests/rules/test_git_fix_stash.py::test_not_match",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "IndexError",
+    "excluded_inputs": [],
+    "smoke_input": "[\"git store oops\", \"trace: alias expansion: store => 'stash'\\nusage: git stash\"]",
+    "label": "uncertain",
+    "label_evidence": "Archived candidate. Independent correctness review pending.",
+    "policy": "git-stash-review-v1"
   }
 }

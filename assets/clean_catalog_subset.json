@@ -424,6 +424,9 @@
   "scrapy-6": [
     "BGP32/scrapy-6/cfg-110010101/response_25"
   ],
+  "thefuck-21": [
+    "BGP32/thefuck-21/cfg-100000001/response_1"
+  ],
   "thefuck-9": [
     "BGP32/thefuck-9/cfg-100000001/response_10",
     "BGP32/thefuck-9/cfg-100000001/response_13",

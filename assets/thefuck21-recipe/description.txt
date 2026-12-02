@@ -1,0 +1,10 @@
+The Git stash correction rule checks whether an invocation was for stash
+and the command produced a usage diagnostic. A plain git invocation with
+no subcommand should return false without throwing. The original wrapper
+also supports hub and expands Git aliases shown in a valid trace.
+
+Send each test input as a string encoding a JSON array of two strings:
+[invocation, stderr]. Use git or hub and simple space-separated tokens.
+For an alias, use the stderr line "trace: alias expansion: NAME => 'stash'"
+with the alias as a command token. A usage diagnostic includes "usage:".
+The adapter observes the boolean result and never runs the supplied command.
