@@ -66,6 +66,22 @@ the pinned environment in a verified local Linux/Docker run. The packaged
 runner can also be called in a local Linux environment with git and uv, via
 workflow.evaluate with explicit parameters. Windows users can use WSL.
 
+Projects with compiled extensions (pandas, matplotlib) list `build_commands`
+in their case entry. The runner substitutes `{python}` with the pinned
+interpreter and runs each command in every checkout. Set `build_timeout` in
+seconds when a build needs longer than the default 900. With
+`share_build_artifacts` set, the runner builds the developer-fixed checkout
+once and copies the untracked files that the build wrote into the source tree
+(shared objects and generated data files, outside `build/` and cache folders)
+into the buggy and candidate checkouts; it first verifies that the tracked
+compiled sources and build files are identical, and otherwise builds each
+checkout separately. Avoid parallel builds (`-j`) for projects built with
+numpy.distutils, because the parallel build can mix per-extension macros.
+A case entry may also set an `environment` map of extra variables for the
+baseline tests and the adapter, for example `MPLBACKEND=Agg`, and
+`test_runner_args`, a list of extra arguments inserted before the test target
+when the runner is pytest, for example `["-W", "ignore:invalid escape sequence"]`.
+
 ## Run in parallel and merge
 
 Distribute one version of the assets archive and one assignment list. Run
