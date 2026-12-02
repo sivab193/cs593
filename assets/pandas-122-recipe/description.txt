@@ -1,0 +1,4 @@
+Input is a JSON object containing two two-row DataFrames under `left` and
+`right`, each with columns `a` and `b`. Their axes match but the corresponding
+columns have different dtypes and values. The adapter returns `left.equals(right)`;
+candidate correctness remains uncertain.

@@ -385,5 +385,42 @@
     "label": "uncertain",
     "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
     "policy": "pandas-nat-int-v1"
+  },
+  "pandas-122-recipe": {
+    "directory": "pandas-122-recipe",
+    "repository": "https://github.com/pandas-dev/pandas.git",
+    "buggy": "07e6b9db8ab464f90608b8dea7210ba0481a1982",
+    "fixed": "30059081e946a2020d08d49bf4fa7b771d10089a",
+    "catalog_patch_id": "BGP32/pandas-122/cfg-101111001/response_28",
+    "patch_source": "Maniple BGP32/pandas/122/101111001/response_28.json",
+    "function_patch_target": "pandas/core/internals/managers.py",
+    "python": "3.8.20",
+    "test_file": "pandas/tests/internals/test_internals.py",
+    "test_module": "pandas/tests/internals/test_internals.py::test_dataframe_not_equal",
+    "bug_test": "pandas/tests/internals/test_internals.py::test_dataframe_not_equal",
+    "test_runner": "pytest",
+    "buggy_failure_marker": "AssertionError",
+    "prompt_source_file": "pandas/core/internals/managers.py",
+    "prompt_source_marker": "def equals(",
+    "excluded_inputs": [],
+    "smoke_input": "{\"left\":{\"a\":[1,2],\"b\":[\"s\",\"d\"]},\"right\":{\"a\":[\"s\",\"d\"],\"b\":[1,2]}}",
+    "build_commands": [
+      [
+        "{python}",
+        "setup.py",
+        "build_ext",
+        "--inplace",
+        "-j",
+        "2"
+      ]
+    ],
+    "build_timeout": 3600,
+    "share_build_artifacts": true,
+    "environment": {
+      "CFLAGS": "-Wno-array-bounds"
+    },
+    "label": "uncertain",
+    "label_evidence": "Clean-catalog Maniple candidate. Independent correctness review is pending.",
+    "policy": "pandas-blocks-v1"
   }
 }
