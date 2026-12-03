@@ -104,8 +104,12 @@ def prompt(folder, condition, spec=None, trees=None):
     context = (folder / "description.txt").read_text().strip()
     if spec and "prompt_source_file" in spec:
         original = source_excerpt(trees["buggy"] / spec["prompt_source_file"], spec["prompt_source_marker"])
-        test_name = spec["bug_test"].rsplit("::", 1)[-1].rsplit(".", 1)[-1]
-        tests = source_excerpt(trees["fixed"] / spec["test_file"], "def " + test_name + "(")
+        test_path = trees["fixed"] / spec["test_file"]
+        if spec["bug_test"] == spec["test_file"]:
+            tests = test_path.read_text().strip()
+        else:
+            test_name = spec["bug_test"].rsplit("::", 1)[-1].rsplit(".", 1)[-1]
+            tests = source_excerpt(test_path, "def " + test_name + "(")
     else:
         original = (folder / "original.py.txt").read_text().strip()
         tests = (folder / "existing-tests.py.txt").read_text().strip()
