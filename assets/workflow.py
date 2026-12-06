@@ -102,7 +102,19 @@ def source_excerpt(path, match):
 
 def prompt(folder, condition, spec=None, trees=None):
     context = (folder / "description.txt").read_text().strip()
-    if spec and "prompt_source_file" in spec:
+    if spec and "prompt_source_excerpts" in spec:
+        parts = []
+        for entry in spec["prompt_source_excerpts"]:
+            excerpt = source_excerpt(trees["buggy"] / entry["file"], entry["marker"])
+            parts.append(f"# --- {entry['file']} ---\n{excerpt}")
+        original = "\n\n".join(parts)
+        test_path = trees["fixed"] / spec["test_file"]
+        if spec["bug_test"] == spec["test_file"]:
+            tests = test_path.read_text().strip()
+        else:
+            test_name = spec["bug_test"].rsplit("::", 1)[-1].rsplit(".", 1)[-1]
+            tests = source_excerpt(test_path, "def " + test_name + "(")
+    elif spec and "prompt_source_file" in spec:
         original = source_excerpt(trees["buggy"] / spec["prompt_source_file"], spec["prompt_source_marker"])
         test_path = trees["fixed"] / spec["test_file"]
         if spec["bug_test"] == spec["test_file"]:
@@ -318,10 +330,13 @@ def prepare_variant(case_id, spec, folder, cache):
             raise RuntimeError(f"Earlier variant setup was interrupted. Choose a fresh cache: {candidate}")
         shutil.copytree(trees["buggy"], candidate, symlinks=True,
                         ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", ".hypothesis", "build"))
-        target = base.get("function_patch_target") or base["prompt_source_file"]
         stats = command(["git", "apply", "--numstat", patch], cwd=candidate).stdout.splitlines()
-        if not target.endswith(".py") or [line.split("\t")[-1] for line in stats] != [target]:
-            raise ValueError("Variant must change only the recipe's Python patch target.")
+        changed = [line.split("\t")[-1] for line in stats if line.strip()]
+        allowed = spec.get("allowed_patch_targets")
+        if (not changed
+                or any(not path.endswith(".py") or Path(path).name in BUILD_CONFIG for path in changed)
+                or (allowed is not None and not set(changed).issubset(allowed))):
+            raise ValueError("Variant must change only allowed Python source files.")
         command(["git", "apply", "--check", patch], cwd=candidate)
         command(["git", "apply", patch], cwd=candidate)
         marker.touch()
