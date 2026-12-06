@@ -1,0 +1,222 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,top=.72in,bottom=.72in,left=.76in,right=.76in]{geometry}
+\usepackage[T1]{fontenc}
+\DeclareFontShape{T1}{lmr}{m}{n}{<->ec-lmr10}{}
+\DeclareFontShape{T1}{lmr}{bx}{n}{<->ec-lmbx10}{}
+\DeclareFontShape{T1}{lmr}{m}{it}{<->ec-lmri10}{}
+\DeclareFontFamily{OT1}{lmr}{}
+\DeclareFontShape{OT1}{lmr}{m}{n}{<->rm-lmr10}{}
+
+\DeclareFontFamily{T1}{lmtt}{}
+
+\DeclareFontShape{T1}{lmtt}{m}{n}{<->ec-lmtt10}{}
+\usepackage{microtype,booktabs,graphicx,tikz}
+\usepackage[hidelinks]{hyperref}
+\setlength{\columnsep}{.26in}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newcommand{\code}[1]{\texttt{#1}}
+\definecolor{ink}{HTML}{24465B}
+\hypersetup{pdftitle={PatchVerifier: Does Showing the Patch Improve LLM Test Generation?},pdfauthor={Sivaganesh Balaganesh, Pradhan Babu Tammana, Rajeev Goyal, Raghavan Balanathan}}
+\begin{document}
+\twocolumn[
+\begin{center}
+{\LARGE\bfseries PatchVerifier: Does Showing the Patch\\ Improve LLM Test Generation?\par}
+\medskip
+Sivaganesh Balaganesh \quad Pradhan Babu Tammana\\
+Rajeev Goyal \quad Raghavan Balanathan\\
+\small Purdue University \quad CS 59300, AI-Assisted Software Engineering
+\end{center}
+\vspace{.3em}
+]
+\begin{abstract}
+Existing regression tests can accept an AI-generated repair that introduces a new fault or handles only the original test case. We evaluate whether showing a candidate diff to a large language model (LLM) helps it select fault-revealing inputs. On 115 candidate patches across 26 BugsInPy bugs, we compare patch-aware and patch-blind generation using the same Qwen model, shared prompt context, and five-input cap. We also evaluate seeded, bug-specific random sampling. We execute inputs on the candidate-patched and developer-fixed versions and review mismatches against expected behavior. The three methods collectively detected faults in 30 patches. Patch-aware generation detected 16 patches and patch-blind generation detected 15, a difference of 0.9 percentage points (95\% bug-cluster bootstrap interval: -13.7 to +14.5 points). Patch-aware generation used 38.6\% more tokens. Random sampling detected 17 patches. These results show the value of additional tests in this cohort and leave the incremental detection benefit of exposing the diff uncertain.\\[3pt]
+\mbox{\textbf{Repository} \enspace \href{https://github.com/sivab193/cs593}{github.com/sivab193/cs593}}
+\end{abstract}
+\par\smallskip
+\noindent\textbf{Keywords}\quad Patch correctness, test generation, program repair, differential testing, large language models
+
+\section{Introduction}
+A repair can pass every test used to select it and still behave incorrectly on valid inputs. An automated repair system might fix a crash by narrowing a shared code path, preventing the original failure while breaking a supported variant. This is a form of test-suite overfitting studied in automated program repair~\cite{smith}. Issue-level evaluations such as SWE-bench make test-based validation of repository changes practical~\cite{swebench}. The tests remain a finite sample of intended behavior.
+
+A diff can tell a test generator which branches changed and which cases may now be handled differently. It can also consume context and draw attention toward the patch's assumptions. Comparing a patch-aware system with a different generator or oracle makes it hard to attribute a detection difference to the diff. PatchVerifier uses a paired comparison on the same candidate patches and holds the model, shared context, input cap, and outcome validation fixed.
+
+\paragraph{Research questions.}
+\textbf{RQ1 (detection).} Under the same input cap and validation procedure, does patch-aware LLM generation detect more incorrect, test-passing patches than patch-blind generation?
+\textbf{RQ2 (false rejection).} How often does either condition reject a patch supported as correct by the correctness review?
+\textbf{RQ3 (input yield and cost).} How do usable input yield, generation time, execution time, and token use vary across conditions? We use a seeded random condition to contextualize all three questions.
+
+\paragraph{Contributions.}
+We provide a paired experiment that tests the incremental value of diff visibility, a notebook workflow for turning candidate IDs into reproducible behavioral comparisons, and a reviewed evaluation of 115 candidates. The study also distinguishes the faults the experimental inputs exposed from faults found during broader correctness assessment. This distinction lets a condition miss a faulty patch even when the review eventually establishes that the patch is incorrect.
+
+\section{Related Work}
+\paragraph{Patch overfitting and differential testing.}
+Smith et al.~\cite{smith} show why test-suite adequacy can overstate repair quality. DiffTGen uses program changes to direct test generation toward observable differences~\cite{difftgen}. Ye et al. study Random Testing with Ground Truth, which uses human-written fixes as executable oracles for assessing generated repairs~\cite{rgt}. Our reference comparison follows the same general principle. We add a case-specific review policy because legitimate implementation differences, unspecified behavior, and harness artifacts can also produce mismatches.
+
+\paragraph{FixCheck.}
+FixCheck starts with an existing test for the bug and uses program analysis and type-specific random value providers to vary test inputs. It uses an LLM to generate assertions for executable variants, then executes the resulting tests and ranks failures using their similarity to the original failure trace~\cite{fixcheck}. The candidate participates in its workflow, which can run without a known developer fix. In PatchVerifier, the LLM selects inputs. The developer-fixed program supplies comparison outcomes, and evidence review determines whether a mismatch violates the contract. We vary whether the LLM sees the diff while keeping the outcome validation common. This is a controlled comparison of patch visibility. We did not benchmark against a FixCheck implementation.
+
+\paragraph{LLM evaluation and repair context.}
+EvalPlus uses LLM-generated seeds and mutation to strengthen function-level tests and checks results against reference implementations~\cite{evalplus}. We evaluate repository-level repairs and isolate one prompt variable. Maniple studies which facts help an LLM \emph{generate} repairs~\cite{maniple}. Its archived patches let us instead study which information helps an LLM \emph{test} repairs under a fixed execution and review procedure.
+
+\section{Approach and Study Design}
+\subsection{Cohort and data sources}
+BugsInPy supplies real Python bugs, the buggy and developer-fixed revisions, and regression tests~\cite{bugsinpy}. Maniple supplies archived LLM-generated repairs for overlapping bug IDs~\cite{maniple,archive}. We join them by project and bug ID and apply an archived candidate to a separate checkout of the buggy revision. Each evaluation therefore has three versions: the original buggy code, the candidate-patched code, and the developer-fixed reference.
+
+The final cohort covers 26 bugs for which we could obtain Maniple candidates, reproduce the regression and historical environment, and exercise the affected interface with new inputs. We required an applicable candidate that passed its configured original benchmark checks. This feasibility-based selection targets repairs that survive baseline testing. It does not estimate the prevalence of incorrect patches in the full archive. The final cohort contains 115 unique candidate IDs, 82 from BGP32 and 33 from its permutation archive. The completed evaluation uses BugsInPy and Maniple. The midpoint considered SWE-bench Lite and Defects4J as extensions, which remain outside the final results.
+
+\subsection{Execution and per-bug setup}
+Each bug configuration records the repository, revisions, Python and dependency requirements, build instructions as needed, targeted regression tests, an input adapter, and a random sampler. It also supplies the behavioral description and code and test excerpts for the prompts. The adapter translates a proposed input into a concrete operation on the library, such as constructing a request and calling its serialization utility. It records the output or exception in a comparable form. Candidate IDs for the same bug reuse that configuration.
+
+We ran the workflow in Google Colab CPU runtimes to give teammates a common hosted Linux environment and a shared notebook. Teammates used the same batch interface and exported structured ZIPs for merging. Colab executed the checkouts and Python tests. Purdue GenAI Studio served the LLM through a separate API. The team could validate environments and test execution through preflight without a model key.
+
+Preflight checks that the buggy version reproduces the targeted regression, the candidate and developer-fixed versions pass the configured checks, and a smoke input runs on both patched versions. These are targeted checks, so passing them does not establish full-suite success. Build and dependency requirements remain case-specific. Colab standardizes the execution entry point, while pinned environments and saved outputs support repeatability when hosted runtimes or old packages change.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+box/.style={draw=ink, rounded corners=2pt, fill=ink!5, align=center, text width=2.7cm, minimum height=1.05cm, font=\small},
+link/.style={->,semithick,draw=ink}]
+\node[box] (data) at (0,0) {BugsInPy revisions\\+ Maniple patch ID};
+\node[box] (prep) at (3.4,0) {Build three versions\\and run preflight};
+\node[box] (gen) at (6.8,0) {Blind, aware, random\\propose up to 5 each};
+\node[box] (run) at (10.2,0) {Run each accepted input\\on candidate and reference};
+\node[box] (review) at (13.6,0) {Review differences\\and score detections};
+\draw[link] (data)--(prep);
+\draw[link] (prep)--(gen);
+\draw[link] (gen)--(run);
+\draw[link] (run)--(review);
+\end{tikzpicture}
+\caption{PatchVerifier workflow. The two LLM conditions share their task context and execution path. Only the patch-aware prompt contains the candidate diff. The developer-fixed implementation is used downstream of input generation.}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{Input generation and comparison}
+Figure~\ref{fig:workflow} shows the end-to-end pipeline. Both LLM conditions receive the same instructions, behavioral description, interface, original source excerpt, and existing test excerpt. The patch-aware prompt appends the candidate diff. We confirmed that all 115 archived prompt pairs match before that section. Both use the provider model ID \code{qwen3.8:27b} (Qwen 27B) through Purdue's Rosen Center for Advanced Computing. The 230 saved requests use temperature 0, an 8,192-token completion cap, structured JSON output, and the same provider setting to disable thinking. Each response proposes at most five inputs with categories and rationales. The LLM supplies no expected outcome for scoring. The implementation of the developer fix is withheld from the generators.
+
+The random condition uses Python samplers seeded with 42. These samplers encode the input format and plausible cases for each bug, including predefined pools for some bugs. Candidates for a shared bug receive the same sampled set under the same seed. Some sampler code was prepared with Codex assistance. During the experimental run, sampling itself uses no model calls. The random arm is therefore a domain-informed baseline that controls the proposal cap without assuming equal preparation effort.
+
+The runner screens duplicate or excluded inputs and executes accepted inputs on the candidate and reference using the same adapter. It stores the exact input, outcomes or exceptions, timing, and evidence needed for adjudication. We define a usable input as an interpretable execution that can contribute to scoring under the case policy. A proposal can be screened before execution, or excluded or judged ambiguous after execution. The same cap permits different realized proposal and execution counts.
+
+\subsection{Evidence review and metrics}
+We used Codex assistance in two post-run passes. The first adjudicated flagged experimental mismatches as confirmed faults, benign differences, ambiguous cases, or invalid experiments. Review considered the contract, benchmark test, candidate and developer diffs, and saved execution evidence. When available, an external standard or a testable invariant grounded the decision. Each patch counts once per method if any of its experimental inputs yields a confirmed fault.
+
+The second pass assigned a separate correctness label to the candidate, including candidates with no experimental detection. We examined exact patch IDs, diffs, historical tests, applicable Maniple annotations, and focused checks when needed. Only five evaluated patches matched an existing Maniple annotation exactly. Additional checks in this pass informed labels only and received no detection credit in any condition. Some checks required a nearby historical release or an extracted source check, which provides weaker evidence than an exact revision replay. The final labels are evidence-based and the reviewer was unblinded. One candidate remained uncertain.
+
+We calculate detection rates on all 115 candidates. A condition is credited only for a confirmed counterexample, so zero usable inputs yields no detection. Recall divides true detections by the 82 labeled incorrect patches. Precision divides true detections by reviewed fault flags on labeled patches, and false rejection divides flagged correct patches by the 32 labeled correct patches. The uncertain patch is included in cohort accounting and omitted from label-dependent metrics. Usable-input yield uses usable executions over proposals, including proposals screened before execution in the denominator.
+
+We estimate the patch-aware minus patch-blind difference by averaging within-patch binary detection differences. To retain dependence among patches of the same bug, we resample 26 bugs with replacement and include all paired observations for each sampled bug. We use 10,000 draws with seed 42 and take percentile bounds. We also show a descriptive restricted analysis for patches with usable inputs in all three methods. Conditioning on input usability changes the cohort and is therefore secondary.
+
+\section{Results}
+\subsection{RQ1: Detection}
+The broader correctness review labeled 82 of 115 candidates incorrect and 32 correct. The three experimental methods collectively detected 30 distinct faulty patches, or 36.6\% of those labeled incorrect. The broader review therefore identified 52 faulty patches that none of the experimental methods caught. The original benchmark detected none of the 115 by the enrollment criterion. Table~\ref{tab:detection} gives patch-level outcomes.
+
+\begin{table*}[t]
+\centering
+\caption{Patch-level performance on 115 candidates. Label-based metrics use 82 incorrect and 32 correct candidates. Precision is undefined for the original checks because they produced zero flags in this cohort.}
+\label{tab:detection}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Condition & Detected / evaluated & Recall & Observed precision & False rejection \\
+\midrule
+Original benchmark checks & 0/115 & 0/82 (0.0\%) & --- & 0/32 \\
+Patch-blind LLM & 15/115 (13.0\%) & 15/82 (18.3\%) & 15/15 & 0/32 \\
+Patch-aware LLM & 16/115 (13.9\%) & 16/82 (19.5\%) & 16/16 & 0/32 \\
+Seeded random & 17/115 (14.8\%) & 17/82 (20.7\%) & 17/17 & 0/32 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Both LLM conditions detected seven patches, patch-aware alone detected nine, patch-blind alone detected eight, and neither detected the other 91. The observed difference is +0.9 percentage points for patch-aware generation. The 95\% bug-cluster bootstrap interval spans -13.7 to +14.5 percentage points (Figure~\ref{fig:interval}). The data are compatible with meaningful gains or losses. Among the 86 patches with usable inputs from every method, each LLM condition detected 14 and random detected 16. The other 29 retained in the primary analysis include ten with no execution in at least one method, 16 with execution in all methods but no usable input in at least one, and three archived pilot-origin runs using the final model and request settings.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.215cm,y=.57cm,font=\small]
+\draw[gray!35] (0,.0)--(0,1.3);
+\draw[gray!70] (-15,0)--(15,0);
+\foreach \v in {-15,-10,-5,0,5,10,15}{
+  \draw[gray!70] (\v,0)--(\v,-.13);
+  \node[below] at (\v,-.16) {\v};
+}
+\draw[ink,very thick] (-13.675,.92)--(14.516,.92);
+\draw[ink,thick] (-13.675,.76)--(-13.675,1.08) (14.516,.76)--(14.516,1.08);
+\fill[ink] (.87,.92) circle[radius=2.6pt];
+\node[above,ink] at (.87,1.04) {+0.9 pp};
+\node at (0,-1.32) {Patch-aware minus patch-blind (percentage points)};
+\end{tikzpicture}
+\caption{Paired detection-rate difference and 95\% bug-cluster bootstrap interval. The interval includes zero and extends beyond 13 points in both directions.}
+\label{fig:interval}
+\end{figure}
+
+\subsection{RQ2: False rejection and review}
+No method rejected any of the 32 patches labeled correct. All confirmed experimental flags on labeled patches corresponded to patches judged faulty. This is observed precision after adjudication under the study's evidence policy. The same review can both confirm a finding and substantiate the patch's correctness label, so these figures cannot establish how an unaudited or separately adjudicated verifier would perform. A lack of confirmed counterexamples is especially weak evidence of correctness in a study with low recall. The unresolved pandas-35 patch agreed on the supported lookup checks we ran but introduced a helper that referenced an undefined variable. Its impact on the existing supported behavior was unclear, so we retained the uncertain label.
+
+\subsection{RQ3: Input yield and cost}
+Table~\ref{tab:yield} shows how proposals translated to usable inputs. Patch-aware generation produced five more usable inputs overall and a lower usable share than patch-blind generation. The random baseline had the highest usable share. In the two LLM conditions, invalid executions were the largest source of post-execution losses (91 blind and 106 aware). Screened proposals and ambiguous outcomes also reduced the usable counts.
+
+\begin{table*}[t]
+\centering
+\caption{Input yield and runtime per condition. Times are medians of the recorded condition times. The generation column measures the LLM request path. The execution column covers the added-input execution recorded by the runner and excludes environment preparation and adjudication.}
+\label{tab:yield}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Condition & Proposed & Executed & Usable / proposed & Generation (s) & Execution (s) & Model tokens \\
+\midrule
+Patch-blind LLM & 545 & 527 & 430/545 (78.9\%) & 16.51 & 0.75 & 167,242 \\
+Patch-aware LLM & 570 & 551 & 435/570 (76.3\%) & 17.58 & 0.75 & 231,807 \\
+Seeded random & 575 & 510 & 495/575 (86.1\%) & --- & 0.92 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Patch-aware generation used 64,565 additional tokens (+38.6\%). Prompt usage rose from 111,146 to 166,937 tokens, accounting for most of that increase. The token totals are provider-reported prompt plus completion usage. They quantify model workload in this setting. We did not convert usage to a billing amount, and the timing data exclude setup, sampler preparation, and evidence review.
+
+\subsection{Worked example: Scrapy 29}
+The original Scrapy regression involved serializing a request with a hostless \code{file} URL. The buggy version raised a \code{TypeError} when converting the absent hostname to bytes. The archived \code{response\_30} and developer fix both passed the four targeted tests in \code{UtilsRequestTest}. The candidate used \code{parsed.netloc}, which includes user information from the URL, when constructing the Host header.
+
+The patch-aware model proposed \nolinkurl{http://user:pass@www.example.com/path}. The adapter constructed a Scrapy \code{Request} and called \code{request\_httprepr} on both revisions. This produces a local diagnostic representation and does not send a network request. Both returned the same request line, while their Host lines differed:
+
+\smallskip
+\noindent\textit{Candidate}\quad \code{Host: user:pass@www.example.com}\\
+\textit{Reference}\quad \code{Host: www.example.com}
+\smallskip
+
+\noindent The candidate included user information in a field intended to represent host and optional port. HTTP/1.1 excludes user information from the authority written to Host~\cite{http}. This is a contract-supported counterexample in the request representation. The same review also saw a port-only difference for \nolinkurl{http://www.example.com:8080/path}. An explicit port is permitted, so that mismatch received no fault credit. Historical URL normalization also changed an IPv6 input before the target operation. We excluded that comparison because it did not exercise the intended input. Together these cases illustrate how a diff can guide a useful probe and why both input validity and outcome semantics matter.
+
+\section{Discussion and Future Work}
+\paragraph{What the paired comparison shows.}
+The Scrapy example illustrates a plausible benefit of showing the diff, but the aggregate result suggests uneven benefit. Each LLM condition had detections the other missed, and the observed one-patch advantage comes with substantial uncertainty. Across these bugs, passing the diff increased model usage with no clear evidence of a detection gain. Seeded random sampling was competitive. Its samplers already encoded valid-looking domain cases, so the result supports including an informed baseline in future comparisons. It is not evidence that arbitrary random values are sufficient.
+
+\paragraph{What the workflow taught us.}
+A stable interface between input generation and execution made it practical for teammates to run independent batches and compare them later. Most reuse occurred when a second patch targeted a bug whose adapter and environment already worked. Historical dependencies and valid-input semantics remained the main costs of bringing a new bug into the study. Runtime failures, such as an unusable generated response or a broken historical environment, require different fixes from a legitimate behavioral disagreement. Saving the exact prompts, versions, outcomes, and decision reasons makes these cases diagnosable. Replications should retain failed runs, archive both model conditions together, and report time spent preparing and reviewing cases alongside API time.
+
+\paragraph{Validity and generalization.}
+The feasibility-based cohort overrepresents bugs with executable references and repeatable test environments. Multiple candidate patches share bug context and, in some cases, similar changes. The clustered analysis preserves that dependence but still has only 26 bug clusters. The five-input cap and one hosted Qwen configuration limit conclusions about larger budgets, model families, or repeated runs. Public benchmark materials may have been seen during model training. A reference fix can also exhibit unspecified or implementation-dependent behavior, and a single unblinded Codex-assisted review can misclassify both correctness and detection. One unresolved label and the weaker historical substitutes are retained as limitations.
+
+The workflow can move to a local Linux container or another runner if it supplies compatible environments, consistent input adapters, and the same test and collection procedure. A new bug needs a reproducible test, a comparison oracle, and an adapter to exercise the intended behavior. Other languages and repository-level workflows can require new build and test harnesses. These are engineering portability conditions. The measured detection rates apply to this Python cohort, this input budget, and this model configuration.
+
+\paragraph{Next experiments.}
+The first priority is a second reviewer who can judge labeled patches while blinded to the experimental condition and original verdict. A stratified review of accepted faults, allowed mismatches, and patches with no detections can quantify agreement and test sensitivity to label changes. Exact-revision replay should take priority for cases labeled using a nearby software release. To separate model variability and budget effects, a follow-up can repeat both LLM conditions on a frozen patch manifest, then compare several predeclared input caps and report paired effect estimates and token usage. A second model and a new benchmark would test transfer. A same-cohort comparison with FixCheck would require a faithful compatible implementation or a benchmark supported by both systems.
+
+\section{Conclusion}
+PatchVerifier paired patch-aware and patch-blind generation for 115 test-passing AI repairs and used the same executable reference and evidence policy for both. Added inputs exposed confirmed faults in 30 patches, including a Scrapy repair that put URL credentials into the rendered Host field. Showing the diff detected one additional patch overall and consumed 38.6\% more model tokens. The paired interval leaves the incremental detection effect uncertain. The workflow supports reproducible counterexamples, and the study shows why detection claims should be tied to reviewed behavioral evidence.
+
+\paragraph{Artifacts.}
+The \href{https://github.com/sivab193/cs593}{project repository} provides the notebook, runner, and case assets. Its README documents the pilot workflow. The \href{https://drive.google.com/drive/folders/1D2_hCMblQbO-3UYxn9KMtHRMY1lwQ_HP}{shared run archive} contains team batch exports. The \href{https://docs.google.com/spreadsheets/d/16oBTmDfBobiHLMFJslEG1eoyUrXcW46zQd80_wDXWzU/edit?gid=615360930}{review workbook} records evidence and metric summaries. Replaying saved inputs can reproduce behavioral checks without new generation calls.
+
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem{smith} Edward K. Smith, Earl T. Barr, Claire Le Goues, and Yuriy Brun. 2015. Is the Cure Worse than the Disease? Overfitting in Automated Program Repair. \emph{ESEC/FSE}. \href{https://people.cs.umass.edu/~brun/pubs/pubs/Smith15fse.pdf}{Paper}.
+\bibitem{swebench} Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-world Issues? \emph{ICLR}. \href{https://arxiv.org/abs/2310.06770}{Paper}.
+\bibitem{difftgen} Qi Xin and Steven P. Reiss. 2017. Identifying Test-Suite-Overfitted Patches through Test Case Generation. \emph{ISSTA}, 226--236. \href{https://doi.org/10.1145/3092703.3092718}{DOI}.
+\bibitem{rgt} He Ye, Matias Martinez, and Martin Monperrus. 2021. Automated Patch Assessment for Program Repair at Scale. \emph{Empirical Software Engineering} 26. \href{https://doi.org/10.1007/s10664-020-09920-w}{DOI}.
+\bibitem{fixcheck} Facundo Molina, Juan Manuel Copia, and Alessandra Gorla. 2024. Improving Patch Correctness Analysis via Random Testing and Large Language Models. \emph{ICST}, 317--328. \href{https://doi.org/10.1109/ICST60714.2024.00036}{DOI}.
+\bibitem{evalplus} Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, and Lingming Zhang. 2023. Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation. \emph{NeurIPS} 36. \href{https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract.html}{Paper}.
+\bibitem{maniple} Nikhil Parasaram, Huijie Yan, Boyu Yang, Zineb Flahy, Abriele Qudsi, Damian Ziaber, Earl T. Barr, and Sergey Mechtaev. 2025. The Fact Selection Problem in LLM-Based Program Repair. \emph{ICSE}. \href{https://doi.org/10.1109/ICSE55347.2025.00162}{DOI}.
+\bibitem{archive} PyRepair. 2024. Maniple replication package, version 3. \emph{Zenodo}. \href{https://zenodo.org/records/13182739}{Archive}.
+\bibitem{bugsinpy} Ratnadira Widyasari et al. 2020. BugsInPy: A Database of Existing Bugs in Python Programs to Enable Controlled Testing and Debugging Studies. \emph{ESEC/FSE}, 1556--1560. \href{https://doi.org/10.1145/3368089.3417943}{DOI}.
+\bibitem{http} Roy T. Fielding, Mark Nottingham, and Julian Reschke. 2022. HTTP/1.1. \emph{RFC 9112}, \S3.2. \href{https://www.rfc-editor.org/rfc/rfc9112.html#section-3.2}{RFC}.
+\end{thebibliography}
+\end{document}

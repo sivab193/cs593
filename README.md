@@ -2,6 +2,20 @@
 
 PatchVerifier studies whether showing a candidate patch to an LLM helps it generate inputs that expose regressions missed by the original tests. It compares patch-blind generation, patch-aware generation, and seeded random inputs. A separate verifier runs each input on the candidate and developer-fixed versions and records the evidence for each verdict.
 
+## Final report and reproducibility
+
+- [Final report (PDF)](report/PatchVerifier_Final_Report.pdf) and [editable LaTeX source](report/PatchVerifier_Final_Report.tex).
+- [Final study data](results/final/) includes the 115-patch cohort, the reviewed run archive, and the final correctness labels.
+- [Analysis script](tools/reproduce_final_report.py) recomputes the tables and the paired bootstrap interval from saved evidence.
+
+From the repository root, run:
+
+```sh
+python3 tools/reproduce_final_report.py
+```
+
+The command needs only Python 3. It uses the saved run archive and adjudicated verdicts without calling an API or executing the archived candidate code. The expected results and data layout are documented in the [final evaluation README](results/final/README.md). For a fresh experiment, use the notebook workflow below and the exact candidate IDs in [cohort.csv](results/final/cohort.csv).
+
 ## Run the four-case pilot in Google Colab
 
 1. Download [PatchVerifier.ipynb](notebooks/PatchVerifier.ipynb) and the matching [assets ZIP](dist/patchverifier_colab_assets.zip).
