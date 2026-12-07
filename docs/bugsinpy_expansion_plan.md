@@ -50,10 +50,10 @@ Inspection of `soarsmu/BugsInPy` shows **501 bugs** across **17 projects** (the 
 - **Candidate patch screener** (`tools/screen_candidates.py`): Validates `git apply --check`, `ast.parse`, AST/diff deduplication, exact developer-fix detection, and `workflow.baseline()` pass status, selecting up to **5** distinct passing candidates per bug.
 
 ### Phase 1 — Automated Baseline Reproduction Gate (All 501 Bugs)
-1. Resolve all 210 abbreviated SHAs to full 40-char SHAs using bare/shallow project mirrors.
-2. Generate historical `requirements.lock` files per project-Python-epoch inside Linux x86_64 Docker containers (`uv` for standard wheels; `micromamba` for Python 3.6/3.7 + TF 1.x).
-3. Run the **Developer-Fix Baseline Gate** (`buggy` fails expected test marker; `fixed` passes) on all 501 bugs **before** authoring adapters or generating patches.
-4. Record every unproducible bug (e.g., live-network `youtube-dl` extractors, withdrawn binary dependencies, flaky tests) in `blocked_bugs.md` with logs.
+1. Resolve abbreviated SHAs to full 40-char SHAs using bare project mirrors; separate missing commit metadata from genuinely abbreviated SHAs.
+2. Build Python-version-matched Docker images with Bash, Git, `dos2unix`, and the compiler/system dependencies required by each project epoch. The runner uses a read-only container root and an unprivileged user, so OS-level dependencies must already be in the image.
+3. Run `tools/run_bugsinpy_baseline.py` with an `--image-map` from exact Python versions to those images. It runs the official BugsInPy checkout/compile setup and regression commands for buggy and fixed revisions in disposable containers; write each result to the JSONL results file.
+4. Record every unproducible bug (e.g., absent revisions, live-network `youtube-dl` extractors, withdrawn binary dependencies, flaky tests) in the baseline matrix with logs. The current manifest has 42 youtube-dl rows missing fixed revisions; these are not abbreviated SHAs and cannot pass this gate without recovering their metadata.
 
 ### Phase 2 — Semi-Automated Recipe Authoring (`adapter.py`, `sampler.py`, `description.txt`)
 Standardize adapters into three reusable archetypes:
@@ -86,43 +86,31 @@ Every authored recipe must pass:
 
 ## 3. Team Work Split (4 People)
 
-The split balances **bug count**, **environment/build complexity**, and **shared tooling ownership** so teammates are not blocked waiting on each other:
+The four-way queue is generated in `catalog/bugsinpy_assignments.csv` by `tools/import_bugsinpy.py`. It contains the **472 bugs not already supported in `cases.json`**, assigned 118 per person; the 35 tracker-blocked bugs remain visible so their blocker status can be confirmed or cleared. Assignments are balanced by count, not environment complexity, so use shared Docker images, adapter templates, and cross-person handoffs for compiled/legacy projects.
 
 | Member / Role | Owned Scope | Bug Count | Key Deliverables |
 | --- | --- | ---: | --- |
-| **Person 1 — Infra, Orchestration & Fast Pure-Python Track** | • Harness & Docker/cache runner (`workflow.py`, `screen_candidates.py`, batch GLM patch generator)<br>• SHA resolution & `bugsInPy` baseline runner<br>• Pure-Python bugs: `thefuck` (29), `black` (21) | **50** (+ infra) | • Multi-file variant support, candidate patch generator/screener, shared Linux Docker images<br>• 50 verified recipes × 5 patches (`thefuck`, `black`) |
-| **Person 2 — Pure-Python Libraries, Web & CLI Track** | • `scrapy` (38), `luigi` (29), `fastapi` (15), `tornado` (15), `tqdm` (9), `httpie` (5), `sanic` (5), `cookiecutter` (4), `PySnooper` (3)<br>• `youtube-dl` (43): offline vs. live-network triage + offline recipes | **166** (~123 offline + 43 triage) | • HTTP/CLI adapter templates<br>• Verified recipes × 5 patches for all reproducible web/CLI bugs; network-blocked `youtube-dl` report |
-| **Person 3 — Compiled Data-Science Stack Track** | • `pandas` (157 remaining), `matplotlib` (28 remaining), `spaCy` (10) | **195** | • 3–4 epoch-pinned Docker build images (`share_build_artifacts`, `-Wno-array-bounds`)<br>• Batch-generated & oracle-checked recipes × 5 patches |
-| **Person 4 — Legacy ML/Infra & QA / Review / Analysis Lead** | • `keras` (43 remaining via `micromamba` Py 3.6/3.7 + TF 1.x), `ansible` (18)<br>• **Cross-team QA & Review Lead:** `oracle-check` gate, cross-patch `review_groups`, blinded Pass 1/Pass 2 audit, bootstrap analysis | **61** (+ QA & analysis) | • Legacy ML/ansible recipes & blocker logs<br>• Audited review dataset & final statistical report |
+| **Person 1** | Assignment CSV rows owned by Person 1; lead SHA resolver, baseline-runner and shared cache support | **118** | Resolve missing/short revisions; publish reusable runner and setup images |
+| **Person 2** | Assignment CSV rows owned by Person 2; lead pure-Python and web/CLI adapter templates | **118** | Validate network-dependent tests and record reproducibility blockers |
+| **Person 3** | Assignment CSV rows owned by Person 3; lead compiled-project build templates | **118** | Share epoch-pinned pandas/matplotlib/spaCy build images and caches |
+| **Person 4** | Assignment CSV rows owned by Person 4; lead legacy environments and cross-team QA | **118** | Keras/Ansible triage, oracle checks, grouped review and final analysis |
 
-**Why group all `pandas`/`matplotlib`/`spaCy` under Person 3?**  
-Building 157 `pandas` commits shares the exact same Cython/compiler flags, `share_build_artifacts` logic, and 3–4 dependency epochs. One owner automating epoch containers avoids 4 people independently debugging `gcc` / Cython / `numpy` pins.
+The generated queue is the source of truth for individual bug ownership. Owners should still share environment fixes and adapters instead of independently solving the same project setup.
 
 ---
 
-## 4. Timeline & Resource Estimates
+## 4. Five-Day Sprint Plan
 
-Assumes **4 people** working in parallel (~12–15 hrs/week course-sprint pace; roughly half the calendar time if full-time). Expected reproducible yield from the 501 bugs is **~360–420 bugs** (after excluding live-network `youtube-dl` bugs and unbuildable legacy `keras`/`ansible` environments), yielding **~1,500–2,000 test-passing candidate patches**.
-
-### A. Preparation Phase (Recipes + 5 Patches per Bug)
+The target is to finish the base setup and push all pending bugs through the automated pipeline in **five days**, with four people working in parallel. Each person has access to Colab Pro and a 1B-token allowance; use those as parallel compute/generation capacity, not as a reason to skip reproducibility checks. The day-by-day targets are aggressive: historical dependency builds, missing revisions, and network-bound tests can still reduce the reproducible set. Keep run logs and mark blockers rather than silently counting failed environments as completed.
 
 | Stage | Timeline | Compute / Engineering Effort | Output |
 | --- | --- | --- | --- |
-| **Week 1 (Days 1–5):** Infra, SHA resolution, Tier 1–3 Docker base images, automated baseline gate on all 501 bugs | **5 days** | ~10–15 hrs/person; ~4–6 hrs automated Docker baseline sweeps | Complete reproducibility matrix for all 501 bugs |
-| **Week 2 (Days 6–12):** Semi-automated recipe authoring (`adapter.py`, `sampler.py`, `description.txt`) + `--oracle-check` | **7 days** | Pure-Python: ~5–10 min/bug (automated draft + spot check); Compiled/Legacy: ~15–25 min/bug amortized via templates (~25–35 person-hrs total across 4 people) | ~360–420 validated, deterministic bug recipes |
-| **Week 2–3 (Days 10–15):** Candidate patch generation (`N=20–30`/bug) + `screen_candidates.py` (5 passing patches/bug) | **5 days** (overlaps late Week 2) | ~10,000–12,000 patch-generation API calls (~8–15M tokens, ~4–6 hrs parallelized) + ~8–12 hrs CPU baseline screening | Up to 5 distinct passing patches per reproducible bug (~1,500–2,000 candidates) |
+| Day | Parallel work | Exit criteria |
+| --- | --- | --- |
+| **1 — Base gate** | Finish SHA resolution and baseline-runner setup; verify one representative bug per project and establish shared Docker/Colab caches. Generate the 118-bug/person assignment CSV. | Revisions and setup status recorded; smoke-tested runner; queues usable by all four people. |
+| **2 — Baselines** | Run the developer-fix baseline gate in parallel by assignment, prioritizing pure-Python projects while compiled/legacy images build. | Every bug has a baseline result or an explicit blocker with logs. |
+| **3 — Recipes** | Draft adapters/samplers/descriptions from shared archetypes; run prepare and `--oracle-check` continuously as each recipe lands. | Recipe status is independently recorded; deterministic recipes are ready for candidate generation. |
+| **4 — Candidates** | Use parallel LLM batches from each person's allowance (20–30 attempts per eligible bug as a starting batch); screen with `screen_candidates.py`, then top up only bugs with fewer than five distinct passing candidates. | Candidate patches have apply, syntax, baseline and deduplication results. |
+| **5 — Closeout** | Complete remaining baseline/oracle checks, rerun failures, aggregate blocker and candidate counts, and start blind/aware/random evaluation on all eligible candidates. | Reproducibility matrix, ownership status and prioritized carryover are published; no failed item is labeled complete. |
 
-### B. Test Generation & Execution Phase (`blind`, `aware`, `random`)
-
-| Stage | Timeline | Compute / API Cost Estimate | Output |
-| --- | --- | --- | --- |
-| **Week 3 (Days 15–18):** Run `evaluate()` for `blind`, `aware`, `random` (`BUDGET=5`) | **3–4 days** | • **LLM calls:** ~3,000–4,000 requests (`~3.5k` combined tokens/patch from final study $\rightarrow$ **~5.5M–7.0M total tokens**; ~4–8 hrs wall-clock with 4 concurrent keys/workers)<br>• **Adapter execution:** Pure-Python ~2–3 hrs; Compiled (`prepare_variant` skips rebuilds!) ~4–6 hrs | Raw `observations.json` + generation logs for all candidates |
-
-### C. Review & Statistical Analysis Phase
-
-| Stage | Timeline | Effort Estimate | Output |
-| --- | --- | --- | --- |
-| **Week 4 (Days 19–21):** Grouped mismatch adjudication (Pass 1) & correctness labeling (Pass 2) | **3 days** | Cross-patch `review_groups` cuts ~75% of duplicate triage; LLM-assisted pre-triage + blinded human review of mismatch groups (~15–20 person-hrs total) | Adjudicated verdicts & evidence-backed patch labels |
-| **Week 4 (Days 22–24):** Statistical analysis & report update | **2–3 days** | Run updated `reproduce_final_report.py`, per-project/cohort sensitivity checks, 10k bug-cluster bootstrap, blinded inter-rater check | Final tables, figures, and reproducibility bundle |
-
-**End-to-end calendar duration:** **~3.5 weeks (24 days)** at team sprint pace (or **~12–14 days** full-time), assuming 4 parallel RCAC/LLM API workers and a Linux x86_64 Docker host with >= 100 GB cache disk for compiled `pandas`/`matplotlib`/`keras` environments.
+Use the four-person token and Colab capacity to run independent project/bug jobs concurrently. Share pinned environments and build caches, cap concurrency per image to avoid resource contention, and keep each run's inputs, model settings, outputs and logs reproducible. Token capacity can accelerate recipe and candidate drafting; it does not remove the need for baseline execution, oracle checks, or human review.

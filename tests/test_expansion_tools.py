@@ -1,6 +1,7 @@
 """Unit tests for BugsInPy expansion base setup and workflow extensions."""
 
 import importlib.util
+import csv
 import json
 import subprocess
 import sys
@@ -21,6 +22,7 @@ def load_module(name, path):
 workflow = load_module("patchverifier_workflow", ROOT / "assets" / "workflow.py")
 importer = load_module("import_bugsinpy", ROOT / "tools" / "import_bugsinpy.py")
 screener = load_module("screen_candidates", ROOT / "tools" / "screen_candidates.py")
+sha_resolver = load_module("resolve_shas", ROOT / "tools" / "resolve_shas.py")
 
 
 def make_git_repo(repo_dir, files):
@@ -48,6 +50,16 @@ def make_patch(repo_dir, updates):
 
 
 class ExpansionToolsTest(unittest.TestCase):
+    def test_sha_resolver_expands_abbreviated_commit_from_local_repository(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repository = root / "repository"
+            full_sha = make_git_repo(repository, {"module.py": "value = 1\n"})
+            resolved = sha_resolver.resolve_repo_shas(
+                str(repository), [full_sha[:8]], root / "mirrors"
+            )
+            self.assertEqual(resolved[full_sha[:8]], full_sha)
+
     def test_prompt_supports_multiple_source_excerpts(self):
         with TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -187,9 +199,48 @@ class ExpansionToolsTest(unittest.TestCase):
             self.assertEqual(bug["test_runner"], "pytest")
             self.assertEqual(bug["test_targets"], ["tests/test_demo.py::test_one"])
             self.assertTrue(bug["short_sha"])
+            self.assertEqual(manifest["summary"]["missing_commit_count"], 0)
             self.assertTrue(bug["multi_file"])
             self.assertEqual(bug["touched_files"], ["demo/a.py", "demo/b.py"])
             self.assertEqual(bug["target_patches"], 5)
+
+    def test_missing_revision_is_not_counted_as_short_sha_and_queue_is_balanced(self):
+        manifest = {
+            "summary": {},
+            "bugs": [
+                {
+                    "bug_id": f"demo-{index}",
+                    "project": "demo",
+                    "bug_number": index,
+                    "tier": "tier1_pure_python",
+                    "python_version": "3.8.3",
+                    "test_runner": "pytest",
+                    "repository": "https://github.com/org/demo",
+                    "buggy_commit": "a" * 40,
+                    "fixed_commit": "",
+                    "short_sha": True,
+                    "multi_file": False,
+                    "empty_patch": False,
+                    "has_setup_sh": False,
+                    "recipe_status": "needs_recipe",
+                    "existing_case_ids": [],
+                    "target_patches": 5,
+                    "touched_files": [],
+                }
+                for index in range(5)
+            ],
+        }
+        sha_resolver.resolve_manifest_shas(manifest, Path("/unused"))
+        self.assertEqual(manifest["summary"]["short_sha_count"], 0)
+        self.assertEqual(manifest["summary"]["missing_commit_count"], 5)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "assignments.csv"
+            importer.write_outputs(manifest, Path(tmp) / "manifest.json", Path(tmp) / "triage.csv", path)
+            with path.open(encoding="utf-8", newline="") as handle:
+                counts = {}
+                for row in csv.DictReader(handle):
+                    counts[row["owner"]] = counts.get(row["owner"], 0) + 1
+            self.assertEqual(sorted(counts.values()), [1, 1, 1, 2])
 
     def test_screen_candidates_deduplicates_ast_and_respects_limit(self):
         with TemporaryDirectory() as tmp:

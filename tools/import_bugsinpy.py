@@ -138,9 +138,10 @@ def build_manifest(bugsinpy_dir, cases_path=ROOT / "assets" / "cases.json",
             touched = parse_touched_files(patch_raw)
 
             matched_cases = []
-            for (c_name, c_buggy, c_fixed), c_ids in cases_by_commits.items():
-                if c_name == name and c_buggy.startswith(buggy_sha) and c_fixed.startswith(fixed_sha):
-                    matched_cases.extend(c_ids)
+            if buggy_sha and fixed_sha:
+                for (c_name, c_buggy, c_fixed), c_ids in cases_by_commits.items():
+                    if c_name == name and c_buggy.startswith(buggy_sha) and c_fixed.startswith(fixed_sha):
+                        matched_cases.extend(c_ids)
 
             tracker_row = tracker.get(bug_id.lower())
             if matched_cases:
@@ -159,7 +160,7 @@ def build_manifest(bugsinpy_dir, cases_path=ROOT / "assets" / "cases.json",
                 "python_version": info.get("python_version", ""),
                 "buggy_commit": buggy_sha,
                 "fixed_commit": fixed_sha,
-                "short_sha": len(buggy_sha) < 40 or len(fixed_sha) < 40,
+                "short_sha": any(sha and len(sha) < 40 for sha in (buggy_sha, fixed_sha)),
                 "test_file": info.get("test_file", ""),
                 "test_runner": runner,
                 "test_targets": targets,
@@ -181,6 +182,9 @@ def build_manifest(bugsinpy_dir, cases_path=ROOT / "assets" / "cases.json",
         "by_tier": dict(Counter(r["tier"] for r in records)),
         "by_recipe_status": dict(Counter(r["recipe_status"] for r in records)),
         "short_sha_count": sum(r["short_sha"] for r in records),
+        "missing_commit_count": sum(
+            not r["buggy_commit"] or not r["fixed_commit"] for r in records
+        ),
         "multi_file_count": sum(r["multi_file"] for r in records),
         "empty_patch_count": sum(r["empty_patch"] for r in records),
         "has_setup_sh_count": sum(r["has_setup_sh"] for r in records),
@@ -188,8 +192,8 @@ def build_manifest(bugsinpy_dir, cases_path=ROOT / "assets" / "cases.json",
     return {"summary": summary, "bugs": records}
 
 
-def write_outputs(manifest, json_path, csv_path):
-    """Write the JSON manifest and flat triage CSV."""
+def write_outputs(manifest, json_path, csv_path, assignments_path=None):
+    """Write the manifest, triage CSV, and optional balanced work queue."""
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     csv_path.parent.mkdir(parents=True, exist_ok=True)
@@ -209,17 +213,40 @@ def write_outputs(manifest, json_path, csv_path):
                 "touched_files": ";".join(row["touched_files"]),
             })
 
+    if assignments_path is not None:
+        assignments_path.parent.mkdir(parents=True, exist_ok=True)
+        pending = sorted(
+            (row for row in manifest["bugs"] if row["recipe_status"] != "ready_in_cases"),
+            key=lambda row: row["bug_id"],
+        )
+        with assignments_path.open("w", encoding="utf-8", newline="") as handle:
+            fields = ["bug_id", "project", "recipe_status", "owner"]
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            writer.writeheader()
+            for index, row in enumerate(pending):
+                writer.writerow({
+                    "bug_id": row["bug_id"],
+                    "project": row["project"],
+                    "recipe_status": row["recipe_status"],
+                    "owner": f"Person {index % 4 + 1}",
+                })
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bugsinpy-dir", type=Path, required=True, help="Path to local soarsmu/BugsInPy checkout")
     parser.add_argument("--manifest", type=Path, default=ROOT / "catalog" / "bugsinpy_manifest.json")
     parser.add_argument("--csv", type=Path, default=ROOT / "catalog" / "bugsinpy_triage.csv")
+    parser.add_argument(
+        "--assignments", type=Path,
+        default=ROOT / "catalog" / "bugsinpy_assignments.csv",
+        help="Balanced four-person queue for bugs not already supported in cases.json",
+    )
     parser.add_argument("--target-patches", type=int, default=5)
     args = parser.parse_args()
 
     manifest = build_manifest(args.bugsinpy_dir, target_patches=args.target_patches)
-    write_outputs(manifest, args.manifest, args.csv)
+    write_outputs(manifest, args.manifest, args.csv, args.assignments)
     print(json.dumps(manifest["summary"], indent=2))
     return 0
 
