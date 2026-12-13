@@ -64,6 +64,7 @@ def clean_patch_ids(bug_id):
 
 
 def resolve(patch_id, cases):
+    """Resolve a case or catalog patch ID, materializing a case directory if needed."""
     if patch_id in cases:
         return patch_id
     if patch_id in KNOWN:
@@ -114,6 +115,7 @@ def apply_function_patch(source, patch):
 
 
 def _apply_hunk(source, header_line, body):
+    """Apply a single Maniple function-relative hunk to `source`."""
     header = re.fullmatch(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@.*", header_line)
     if not header or any(not line or line[0] not in " +-" for line in body):
         raise ValueError("Malformed Maniple hunk. Supply a verified Git diff.")

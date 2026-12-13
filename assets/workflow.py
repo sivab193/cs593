@@ -35,10 +35,12 @@ _catalog_spec.loader.exec_module(catalog)
 
 
 def resolve_case_ids(patch_ids):
+    """Resolve each catalog or case patch ID into a runnable case ID."""
     return [catalog.resolve(patch_id, CASES) for patch_id in patch_ids]
 
 
 def prepare_cases(case_ids, directory, cache):
+    """Prepare checkouts, run baseline gates, and execute smoke inputs for each case."""
     directory = Path(directory)
     report = {}
     for case_id in case_ids:
@@ -72,11 +74,13 @@ def prepare_cases(case_ids, directory, cache):
 
 
 def case_assets(case_id):
+    """Return the case specification dict and its asset folder path."""
     spec = CASES[case_id]
     return spec, ASSETS / spec["directory"]
 
 
 def save(path, value):
+    """Atomically write `value` as formatted JSON to `path`."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -85,10 +89,12 @@ def save(path, value):
 
 
 def load(path):
+    """Read and parse a JSON file from `path`."""
     return json.loads(Path(path).read_text())
 
 
 def source_excerpt(path, match):
+    """Extract the shortest function definition in `path` containing `match`."""
     source = path.read_text()
     functions = [
         ast.get_source_segment(source, node)
@@ -102,6 +108,7 @@ def source_excerpt(path, match):
 
 
 def prompt(folder, condition, spec=None, trees=None):
+    """Assemble the LLM generation prompt for the given case folder and condition."""
     context = (folder / "description.txt").read_text().strip()
     if spec and "prompt_source_excerpts" in spec:
         parts = []
