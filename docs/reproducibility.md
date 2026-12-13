@@ -27,6 +27,8 @@ the selected case adapter, then run:
 
 ```bash
 python -m pytest -q
+# Or with the standard library if pytest is not installed:
+python -m unittest discover -s tests -q
 python tools/validate_recipe.py --help
 python tools/preflight_recipes.py --help
 ```
