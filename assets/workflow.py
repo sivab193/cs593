@@ -20,6 +20,7 @@ CASES = json.loads((ASSETS / "cases.json").read_text())
 CONDITIONS = ("blind", "aware", "random")
 BUDGET = 5
 VERSION = "3"
+# Keep the replay model explicit so archived runs remain interpretable.
 REPLAY_MODEL = "GPT-6.1 Sol Light (midpoint chat)"
 ENDPOINTS = {
     "groq": "https://api.groq.com/openai/v1/chat/completions",

@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 
 REMOTE_ROOT = "/content/patchverifier-recipe-wave"
+# Preflight stays API-free: it validates checkout, baseline, and smoke runs.
 
 
 def preflight():
