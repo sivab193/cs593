@@ -16,6 +16,7 @@ REMOTE_ROOT = "/content/patchverifier-recipe-wave"
 
 
 def preflight():
+    """Extract uploaded assets inside Colab and run prepare-only checks for each patch ID."""
     root = Path(REMOTE_ROOT)
     assets = root / "assets"
     with ZipFile(root / "assets.zip") as archive:
@@ -50,6 +51,7 @@ def preflight():
 
 
 def launch():
+    """CLI entry point that provisions a Colab session, runs preflight, and collects evidence."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("patch_ids", nargs="+", help="One representative patch ID per recipe.")
     parser.add_argument("--assets", type=Path, required=True, help="Packaged assets ZIP to verify.")
