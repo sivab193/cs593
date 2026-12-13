@@ -20,6 +20,7 @@ patch files. Each selected patch still goes through preflight.
 
 - [Runner and case assets](assets/) include recipes for 29 bugs. The bundle supports **772 Maniple patch IDs**. Preflight and independent correctness evidence determine eligibility for evaluation.
 - [Workflow documentation](docs/workflow.md) describes the notebook, result format, and how to add case recipes.
+- [Reproducibility guide](docs/reproducibility.md) documents the Colab workflow, local checks, provenance, and result handling.
 - [Reviewed four-case pilot summary](results/four-case-types-1-results.csv) contains 12 condition rows. The [results notes](results/README.md) explain which summaries are comparable.
 - [Catalog notes](catalog/README.md) describe the dataset sources and the pending cleaned catalog.
 
