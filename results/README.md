@@ -1,7 +1,5 @@
-# Pilot summaries
+# Final evaluation summaries
 
-- four-case-types-1-results.csv is the reviewed four-case Purdue RCAC batch. The run completed 60 observations and has zero pending reviews.
-- rcac-json-2-results.csv is an earlier two-case RCAC pilot.
-- groq-pilot-results.csv is the verified Groq pilot. Its provider and model differ from the RCAC runs.
+The final evaluation covers 115 candidate patches from 26 BugsInPy bugs. Independent review labeled 82 patches incorrect, 32 correct, and one uncertain. The aggregate results are summarized in the root README.
 
-These are separate pilot summaries. They include repeated patches and configurations, and some candidates have uncertain correctness labels. Keep the raw result ZIPs with the team for audit and use the applicable reviewed batch for analysis.
+The CSV files contain condition-level execution records, including proposed and executed inputs, usable and ambiguous cases, fault findings, token counts, and runtimes. Keep provider and configuration differences explicit when using them for secondary analysis.

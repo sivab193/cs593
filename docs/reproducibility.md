@@ -1,7 +1,7 @@
 # Reproducing the PatchVerifier experiments
 
 This repository contains the PatchVerifier notebook, case recipes, catalog metadata,
-runner scripts, tests, and pilot summaries.
+runner scripts, tests, and final evaluation summaries.
 
 ## Fastest path: Google Colab
 
@@ -16,7 +16,7 @@ runner scripts, tests, and pilot summaries.
 6. Merge exported batch ZIPs in Section 6 and retain them with the experiment
    record for auditability.
 
-The pilot configuration uses the `qwen3.8:27b` LLM through Purdue GenAI Studio,
+The evaluation configuration uses the `qwen3.8:27b` LLM through Purdue GenAI Studio,
 seed `42`, and up to five inputs per condition. Use a unique batch name for every
 run and retain the exported ZIP for auditability.
 
@@ -34,7 +34,7 @@ python tools/preflight_recipes.py --help
 The catalog and recipe sources are in [`assets/`](../assets/) and
 [`catalog/`](../catalog/). The scripts in [`tools/`](../tools/) import and resolve
 catalog data, run preflight checks, and screen candidates. Existing CSV summaries
-in [`results/`](../results/) are reviewed pilot outputs; they should not be mixed
+in [`results/`](../results/) are reviewed condition-level outputs; they should not be mixed
 across providers or configurations without recording the difference.
 
 ## Reproducibility and provenance

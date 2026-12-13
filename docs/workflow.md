@@ -37,7 +37,7 @@ The shared generation prompt is in assets/generator_prompt.txt. It adapts
 the team’s PatchVerifier prompt to the five-input budget. Each model test
 includes an input, category and rationale. The verifier computes expected
 behavior independently. Version 3 runs must be collected as a new batch
-because the inputs and instructions differ from the version 2 pilot.
+because the inputs and instructions differ from the earlier workflow version.
 
 ## Add a case
 
